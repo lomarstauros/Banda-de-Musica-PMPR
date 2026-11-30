@@ -244,34 +244,34 @@ function UnavailableMusiciansContent() {
 
   return (
     <div className="bg-transparent font-sans flex flex-col items-center lg:items-stretch w-full">
-      <div className="relative w-full max-w-md lg:max-w-none bg-background-light dark:bg-[#121620]/90 backdrop-blur-xl lg:rounded-3xl lg:border lg:border-white/10 flex flex-col h-full min-h-screen lg:min-h-0 shadow-2xl">
+      <div className="relative w-full max-w-md lg:max-w-none bg-[#0b101b]/95 backdrop-blur-2xl lg:rounded-3xl border border-white/[0.08] flex flex-col h-full min-h-screen lg:min-h-0 shadow-2xl shadow-black/80 text-white">
         
         {/* Header */}
-        <header className="sticky top-0 z-10 bg-background-light/95 dark:bg-[#121620]/95 backdrop-blur-md px-4 lg:px-6 py-3.5 flex items-center justify-between border-b border-gray-200 dark:border-white/10 lg:rounded-t-3xl">
+        <header className="sticky top-0 z-10 bg-[#0b101b]/95 backdrop-blur-md px-4 lg:px-6 py-3.5 flex items-center justify-between border-b border-white/[0.08] lg:rounded-t-3xl">
           <Link href="/admin/scales">
-            <button className="flex items-center justify-center p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors text-gray-900 dark:text-white" title="Voltar">
-              <span className="material-symbols-outlined">arrow_back_ios_new</span>
+            <button className="flex items-center justify-center p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-colors text-white" title="Voltar">
+              <span className="material-symbols-outlined text-[18px]">arrow_back_ios_new</span>
             </button>
           </Link>
           <div className="flex flex-col items-center flex-1 pr-6">
-            <h1 className="text-lg font-bold text-gray-900 dark:text-white">Afastamentos</h1>
-            <span className="text-[10px] uppercase font-bold tracking-wider text-gray-400">
+            <h1 className="text-base sm:text-lg font-black text-white tracking-tight">Afastamentos</h1>
+            <span className="text-[10px] uppercase font-bold tracking-widest text-slate-400">
               Controle de Indisponibilidade & Retornos
             </span>
           </div>
           <div className="size-6"></div>
         </header>
 
-        <main className="flex-1 p-4 lg:p-6 flex flex-col gap-4 pb-24">
+        <main className="flex-1 p-4 lg:p-6 flex flex-col gap-5 pb-24">
           
           {/* Navegação entre as Abas */}
-          <div className="flex bg-gray-100 dark:bg-gray-800/80 p-1.5 rounded-2xl gap-1 border border-gray-200 dark:border-white/5">
+          <div className="flex bg-[#080d16] p-1.5 rounded-2xl gap-1.5 border border-white/[0.08]">
             <button
               onClick={() => setActiveTab('current')}
-              className={`flex-1 py-2.5 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-2.5 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'current'
-                  ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                  : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
+                  ? 'bg-blue-600 text-white font-black shadow-lg shadow-blue-900/50 border border-blue-400/30'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               <span className="material-symbols-outlined text-[16px]">event_busy</span>
@@ -280,10 +280,10 @@ function UnavailableMusiciansContent() {
 
             <button
               onClick={() => setActiveTab('upcoming')}
-              className={`flex-1 py-2.5 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-2.5 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'upcoming'
-                  ? 'bg-white dark:bg-gray-700 text-green-600 dark:text-green-400 shadow-sm'
-                  : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
+                  ? 'bg-blue-600 text-white font-black shadow-lg shadow-blue-900/50 border border-blue-400/30'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               <span className="material-symbols-outlined text-[16px]">event_available</span>
@@ -292,10 +292,10 @@ function UnavailableMusiciansContent() {
 
             <button
               onClick={() => setActiveTab('past')}
-              className={`flex-1 py-2.5 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 ${
+              className={`flex-1 py-2.5 px-3 text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 activeTab === 'past'
-                  ? 'bg-white dark:bg-gray-700 text-gray-900 dark:text-white shadow-sm'
-                  : 'text-gray-500 hover:text-gray-900 dark:hover:text-white'
+                  ? 'bg-blue-600 text-white font-black shadow-lg shadow-blue-900/50 border border-blue-400/30'
+                  : 'text-slate-400 hover:text-white hover:bg-white/[0.04]'
               }`}
             >
               <span className="material-symbols-outlined text-[16px]">history</span>
@@ -306,24 +306,24 @@ function UnavailableMusiciansContent() {
           {/* Cabeçalho da Seção Ativa */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 px-1">
             <div>
-              <h2 className="text-base sm:text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
+              <h2 className="text-base sm:text-lg font-black text-white tracking-tight flex items-center gap-2">
                 {activeTab === 'current' && 'Efetivo Atualmente Afastado'}
                 {activeTab === 'upcoming' && 'Próximos Retornos ao Efetivo'}
                 {activeTab === 'past' && 'Histórico de Afastamentos Anteriores'}
               </h2>
               {activeTab === 'upcoming' && (
-                <p className="text-xs text-gray-500 dark:text-gray-400">
+                <p className="text-xs text-slate-400">
                   Ordenados cronologicamente do retorno mais próximo ao mais distante.
                 </p>
               )}
             </div>
 
-            <span className={`text-xs font-bold px-2.5 py-1 rounded-full self-start sm:self-auto ${
+            <span className={`text-xs font-black px-3 py-1 rounded-full self-start sm:self-auto border ${
               activeTab === 'upcoming'
-                ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
                 : activeTab === 'current'
-                ? 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
-                : 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'
+                ? 'bg-rose-500/20 text-rose-300 border-rose-500/30'
+                : 'bg-white/[0.06] text-slate-300 border-white/[0.1]'
             }`}>
               {activeTab === 'current' && `${currentMusicians.length} militares`}
               {activeTab === 'upcoming' && `${upcomingReturns.length} previstos`}
@@ -341,10 +341,10 @@ function UnavailableMusiciansContent() {
             // ABA: PRÓXIMOS RETORNOS (DO MAIS PRÓXIMO AO MAIS DISTANTE)
             // ═════════════════════════════════════════════════════════════════
             upcomingReturns.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-gray-400 text-center bg-white dark:bg-gray-900 rounded-3xl border border-gray-100 dark:border-gray-800 p-6">
-                <span className="material-symbols-outlined text-[48px] text-green-500 mb-2">check_circle</span>
-                <p className="text-sm font-bold text-gray-700 dark:text-gray-300">Nenhum militar afastado no momento.</p>
-                <p className="text-xs text-gray-500 mt-1">Todo o efetivo está disponível e pronto para o serviço.</p>
+              <div className="flex flex-col items-center justify-center py-12 text-slate-400 text-center bg-[#080d16]/90 rounded-3xl border border-white/[0.08] p-6 shadow-xl shadow-black/50">
+                <span className="material-symbols-outlined text-[48px] text-emerald-400 mb-2">check_circle</span>
+                <p className="text-sm font-bold text-white">Nenhum militar afastado no momento.</p>
+                <p className="text-xs text-slate-400 mt-1">Todo o efetivo está disponível e pronto para o serviço.</p>
               </div>
             ) : (
               <div className="flex flex-col gap-3">
@@ -353,12 +353,12 @@ function UnavailableMusiciansContent() {
                   return (
                     <div 
                       key={m.id} 
-                      className={`bg-white dark:bg-gray-900 rounded-2xl border p-4 shadow-sm flex flex-col gap-3 transition-all ${
+                      className={`bg-[#080d16]/90 hover:bg-[#101524] rounded-3xl border p-4 sm:p-5 shadow-xl shadow-black/50 flex flex-col gap-3.5 transition-all ${
                         ret.isToday
-                          ? 'border-emerald-500/40 bg-emerald-50/10 dark:bg-emerald-950/10'
+                          ? 'border-emerald-500/40 shadow-emerald-500/5'
                           : ret.isTomorrow
-                          ? 'border-green-500/40 bg-green-50/10 dark:bg-green-950/10'
-                          : 'border-gray-100 dark:border-gray-800 hover:border-gray-200 dark:hover:border-gray-700'
+                          ? 'border-green-500/40 shadow-green-500/5'
+                          : 'border-white/[0.08] hover:border-white/20'
                       }`}
                     >
                       {/* Topo do Card */}
@@ -366,16 +366,16 @@ function UnavailableMusiciansContent() {
                         <div className="flex items-center gap-3 min-w-0">
                           <div className={`size-11 rounded-2xl flex items-center justify-center font-bold text-sm shrink-0 border shadow-inner ${
                             ret.isTomorrow || ret.isToday
-                              ? 'bg-green-500/10 text-green-600 dark:text-green-400 border-green-500/30'
-                              : 'bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700'
+                              ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'
+                              : 'bg-white/[0.04] text-slate-200 border-white/[0.08]'
                           }`}>
                             {m.war_name?.[0] || m.name?.[0] || '?'}
                           </div>
                           <div className="min-w-0">
-                            <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                            <p className="text-sm font-bold text-white truncate">
                               {m.rank} {m.war_name || m.name}
                             </p>
-                            <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400 flex-wrap">
+                            <div className="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
                               <MilitaryStatusBadge 
                                 status={m.militaryStatus} 
                                 adidoTo={m.militaryStatus === 'Adido' ? m.adidoTo : undefined}
@@ -393,7 +393,7 @@ function UnavailableMusiciansContent() {
                         {/* Tag de Proximidade */}
                         <span className={`px-2.5 py-1 rounded-full text-xs font-bold shrink-0 flex items-center gap-1 ${ret.badgeColor}`}>
                           {(ret.isTomorrow || ret.isToday) && (
-                            <span className="size-1.5 rounded-full bg-green-500 animate-pulse"></span>
+                            <span className="size-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                           )}
                           {ret.countdown}
                         </span>
@@ -461,27 +461,27 @@ function UnavailableMusiciansContent() {
             // ABA: AFASTADOS (ATUAIS)
             // ═════════════════════════════════════════════════════════════════
             currentMusicians.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-gray-400 text-center">
-                <span className="material-symbols-outlined text-[48px] mb-2 text-green-500">check_circle</span>
-                <p className="text-sm">Todo o efetivo está disponível e Ativo.</p>
+              <div className="flex flex-col items-center justify-center py-12 text-slate-400 text-center bg-[#080d16]/90 rounded-3xl border border-white/[0.08] p-6 shadow-xl shadow-black/50">
+                <span className="material-symbols-outlined text-[48px] mb-2 text-emerald-400">check_circle</span>
+                <p className="text-sm font-bold text-white">Todo o efetivo está disponível e Ativo.</p>
               </div>
             ) : (
               <div className="flex flex-col gap-3">
                 {currentMusicians.map(m => {
                   const isExpanded = expandedId === m.id;
                   return (
-                    <div key={m.id} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-all">
+                    <div key={m.id} className="bg-[#080d16]/90 hover:bg-[#101524] rounded-3xl border border-white/[0.08] hover:border-white/20 shadow-xl shadow-black/50 overflow-hidden transition-all">
                       <button 
                         onClick={() => toggleExpand(m.id)}
-                        className="w-full p-4 flex items-center justify-between text-left focus:outline-none"
+                        className="w-full p-4 sm:p-5 flex items-center justify-between text-left focus:outline-none cursor-pointer"
                       >
-                        <div className="flex items-center gap-3">
-                          <div className="size-10 rounded-full bg-red-50 dark:bg-red-900/20 text-red-500 flex items-center justify-center font-bold text-sm shrink-0">
+                        <div className="flex items-center gap-3.5">
+                          <div className="size-11 rounded-2xl bg-rose-500/15 text-rose-300 border border-rose-500/30 flex items-center justify-center font-bold text-sm shrink-0 shadow-inner">
                             {m.war_name?.[0] || m.name?.[0] || '?'}
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-gray-900 dark:text-white">{m.rank} {m.war_name || m.name}</p>
-                            <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
+                            <p className="text-sm font-bold text-white tracking-tight">{m.rank} {m.war_name || m.name}</p>
+                            <div className="flex items-center gap-1.5 flex-wrap mt-1">
                               <MilitaryStatusBadge 
                                 status={m.militaryStatus} 
                                 adidoTo={m.militaryStatus === 'Adido' ? m.adidoTo : undefined}
@@ -489,7 +489,7 @@ function UnavailableMusiciansContent() {
                             </div>
                           </div>
                         </div>
-                        <span className={`material-symbols-outlined text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
+                        <span className={`material-symbols-outlined text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
                           expand_more
                         </span>
                       </button>
@@ -500,29 +500,29 @@ function UnavailableMusiciansContent() {
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            className="px-4 pb-4 pt-1"
+                            className="px-5 pb-5 pt-1"
                           >
-                            <div className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 flex flex-col gap-3 border border-gray-100 dark:border-gray-700">
+                            <div className="bg-white/[0.03] rounded-2xl p-4 flex flex-col gap-3.5 border border-white/[0.06] shadow-inner">
                               {m.militaryStatus === 'Adido' && m.adidoTo && (
                                 <>
                                   <div className="flex justify-between items-center">
                                     <div className="flex flex-col gap-0.5">
-                                      <span className="text-[10px] font-bold text-gray-400 uppercase">Destino / Adido a</span>
-                                      <span className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-1">
-                                        <span className="material-symbols-outlined text-[16px] text-amber-500">domain</span>
+                                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Destino / Adido a</span>
+                                      <span className="text-sm font-bold text-white flex items-center gap-1">
+                                        <span className="material-symbols-outlined text-[16px] text-amber-400">domain</span>
                                         {m.adidoTo}
                                       </span>
                                     </div>
                                   </div>
-                                  <div className="h-px w-full bg-gray-200 dark:bg-gray-700"></div>
+                                  <div className="h-px w-full bg-white/[0.06]"></div>
                                 </>
                               )}
 
                               <div className="flex justify-between items-center">
                                 <div className="flex flex-col gap-0.5">
-                                  <span className="text-[10px] font-bold text-gray-400 uppercase">Início do Afastamento</span>
-                                  <span className="text-sm font-bold text-gray-900 dark:text-white flex items-center gap-1">
-                                    <span className="material-symbols-outlined text-[16px] text-red-500">event_busy</span>
+                                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Início do Afastamento</span>
+                                  <span className="text-sm font-bold text-white flex items-center gap-1">
+                                    <span className="material-symbols-outlined text-[16px] text-rose-400">event_busy</span>
                                     {m.statusStartDate ? fmtDate(m.statusStartDate) : 'Não informado'}
                                   </span>
                                 </div>
@@ -576,9 +576,9 @@ function UnavailableMusiciansContent() {
             // ABA: ANTERIORES (HISTÓRICO)
             // ═════════════════════════════════════════════════════════════════
             pastMusicians.length === 0 ? (
-              <div className="flex flex-col items-center justify-center py-12 text-gray-400 text-center">
-                <span className="material-symbols-outlined text-[48px] mb-2 text-gray-400">history</span>
-                <p className="text-sm">Nenhum histórico de afastamento encontrado.</p>
+              <div className="flex flex-col items-center justify-center py-12 text-slate-400 text-center bg-[#080d16]/90 rounded-3xl border border-white/[0.08] p-6 shadow-xl shadow-black/50">
+                <span className="material-symbols-outlined text-[48px] mb-2 text-slate-500">history</span>
+                <p className="text-sm font-bold text-white">Nenhum histórico de afastamento encontrado.</p>
               </div>
             ) : (
               <div className="flex flex-col gap-3">
@@ -586,21 +586,21 @@ function UnavailableMusiciansContent() {
                   const m = group.user;
                   const isExpanded = expandedId === m.id;
                   return (
-                    <div key={m.id} className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden transition-all">
+                    <div key={m.id} className="bg-[#080d16]/90 hover:bg-[#101524] rounded-3xl border border-white/[0.08] hover:border-white/20 shadow-xl shadow-black/50 overflow-hidden transition-all">
                       <button 
                         onClick={() => toggleExpand(m.id)}
-                        className="w-full p-4 flex items-center justify-between text-left focus:outline-none"
+                        className="w-full p-4 sm:p-5 flex items-center justify-between text-left focus:outline-none cursor-pointer"
                       >
-                        <div className="flex items-center gap-3">
-                          <div className="size-10 rounded-full bg-gray-100 dark:bg-gray-800 text-gray-500 flex items-center justify-center font-bold text-sm shrink-0">
+                        <div className="flex items-center gap-3.5">
+                          <div className="size-11 rounded-2xl bg-white/[0.04] text-slate-300 border border-white/[0.08] flex items-center justify-center font-bold text-sm shrink-0 shadow-inner">
                             {m.war_name?.[0] || m.name?.[0] || '?'}
                           </div>
                           <div>
-                            <p className="text-sm font-bold text-gray-900 dark:text-white">{m.rank} {m.war_name || m.name}</p>
-                            <p className="text-xs font-bold text-gray-500">{group.leaves.length} afastamento(s) anterior(es)</p>
+                            <p className="text-sm font-bold text-white tracking-tight">{m.rank} {m.war_name || m.name}</p>
+                            <p className="text-xs font-bold text-slate-400">{group.leaves.length} afastamento(s) anterior(es)</p>
                           </div>
                         </div>
-                        <span className={`material-symbols-outlined text-gray-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
+                        <span className={`material-symbols-outlined text-slate-400 transition-transform ${isExpanded ? 'rotate-180' : ''}`}>
                           expand_more
                         </span>
                       </button>
@@ -611,13 +611,13 @@ function UnavailableMusiciansContent() {
                             initial={{ height: 0, opacity: 0 }}
                             animate={{ height: 'auto', opacity: 1 }}
                             exit={{ height: 0, opacity: 0 }}
-                            className="px-4 pb-4 pt-1"
+                            className="px-5 pb-5 pt-1"
                           >
                             <div className="flex flex-col gap-3">
                               {group.leaves.map((leave: any, idx: number) => (
-                                <div key={idx} className="bg-gray-50 dark:bg-gray-800 rounded-xl p-3 flex flex-col gap-2 border border-gray-100 dark:border-gray-700">
+                                <div key={idx} className="bg-white/[0.03] rounded-2xl p-4 flex flex-col gap-2.5 border border-white/[0.06] shadow-inner">
                                   <div className="flex items-center gap-2">
-                                    <span className="material-symbols-outlined text-[16px] text-gray-400">history</span>
+                                    <span className="material-symbols-outlined text-[16px] text-slate-400">history</span>
                                     <MilitaryStatusBadge 
                                       status={leave.status} 
                                       adidoTo={leave.status === 'Adido' ? leave.adidoTo : undefined}
@@ -625,14 +625,14 @@ function UnavailableMusiciansContent() {
                                   </div>
                                   <div className="grid grid-cols-2 gap-2 mt-1">
                                     <div className="flex flex-col">
-                                      <span className="text-[10px] font-bold text-gray-400 uppercase">Início</span>
-                                      <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Início</span>
+                                      <span className="text-xs font-semibold text-white">
                                         {leave.startDate ? fmtDate(leave.startDate) : 'N/A'}
                                       </span>
                                     </div>
                                     <div className="flex flex-col">
-                                      <span className="text-[10px] font-bold text-gray-400 uppercase">Fim</span>
-                                      <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Fim</span>
+                                      <span className="text-xs font-semibold text-white">
                                         {leave.statusIndefinite ? 'Tempo Indeterminado' : (leave.endDate ? fmtDate(leave.endDate) : 'N/A')}
                                       </span>
                                     </div>

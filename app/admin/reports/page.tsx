@@ -629,27 +629,27 @@ export default function AdminReportsPage() {
   };
 
   return (
-    <div className="bg-[#0b0e14] text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-blue-500/30">
+    <div className="bg-[#070b12] text-slate-100 font-sans min-h-screen flex flex-col antialiased selection:bg-blue-500/30">
       
       {/* Top Header */}
-      <header className="bg-[#121620]/95 backdrop-blur-md px-4 sm:px-6 py-4 sticky top-0 z-40 border-b border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <header className="bg-[#0b101b]/95 backdrop-blur-md px-4 sm:px-6 py-4 sticky top-0 z-40 border-b border-white/[0.08] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <Link href="/dashboard" className="lg:hidden p-1.5 rounded-xl bg-white/5 border border-white/10 text-gray-400 hover:text-white">
+          <Link href="/dashboard" className="lg:hidden p-1.5 rounded-xl bg-white/[0.04] border border-white/[0.08] text-slate-400 hover:text-white">
             <span className="material-symbols-outlined text-[20px]">arrow_back</span>
           </Link>
-          <div className="size-10 rounded-2xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
+          <div className="size-10 rounded-2xl bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0 shadow-inner">
             <span className="material-symbols-outlined text-[24px]">analytics</span>
           </div>
           <div>
             <h1 className="text-lg sm:text-xl font-black text-white tracking-tight">Relatório de Escalas</h1>
-            <p className="text-xs text-gray-400">Controle de escalação, volume de serviço e confirmações do efetivo</p>
+            <p className="text-xs text-slate-400">Controle de escalação, volume de serviço e confirmações do efetivo</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 self-end sm:self-auto">
           <button
             onClick={activeReportType === 'operacional' ? handleExportOperationalCSV : handleExportCSV}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-gray-300 hover:text-white transition-all shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-xs font-bold text-slate-300 hover:text-white transition-all shadow-sm cursor-pointer"
             title="Exportar dados para planilha Excel / CSV"
           >
             <span className="material-symbols-outlined text-[18px] text-emerald-400">download</span>
@@ -658,7 +658,7 @@ export default function AdminReportsPage() {
 
           <button
             onClick={() => window.print()}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-xs font-bold text-blue-400 transition-all shadow-sm"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-blue-600/20 hover:bg-blue-600/30 border border-blue-500/30 text-xs font-bold text-blue-300 transition-all shadow-sm cursor-pointer"
             title="Imprimir relatório"
           >
             <span className="material-symbols-outlined text-[18px]">print</span>
@@ -711,17 +711,17 @@ export default function AdminReportsPage() {
           <div className="flex flex-col gap-6">
 
             {/* Barra de Período Operacional */}
-            <section className="bg-[#121620] border border-white/10 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+            <section className="bg-[#080d16]/90 border border-white/[0.08] rounded-3xl p-4 sm:p-5 shadow-xl shadow-black/50 flex flex-col md:flex-row items-center justify-between gap-4">
               <div className="flex items-center gap-2 w-full md:w-auto justify-between md:justify-start">
                 <button
                   onClick={handlePrevMonth}
-                  className="size-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-300 hover:text-white transition-colors"
+                  className="size-10 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] flex items-center justify-center text-gray-300 hover:text-white transition-colors"
                   title="Mês anterior"
                 >
                   <span className="material-symbols-outlined text-[20px]">chevron_left</span>
                 </button>
 
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#161a24] border border-white/10">
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#0b101b] border border-white/[0.08]">
                   <span className="material-symbols-outlined text-blue-400 text-[20px]">calendar_month</span>
                   <span className="text-base sm:text-lg font-black text-white">
                     {MONTH_NAMES[selectedMonth]} de {selectedYear}
@@ -730,7 +730,7 @@ export default function AdminReportsPage() {
 
                 <button
                   onClick={handleNextMonth}
-                  className="size-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-300 hover:text-white transition-colors"
+                  className="size-10 rounded-2xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] flex items-center justify-center text-gray-300 hover:text-white transition-colors"
                   title="Próximo mês"
                 >
                   <span className="material-symbols-outlined text-[20px]">chevron_right</span>
@@ -788,8 +788,8 @@ export default function AdminReportsPage() {
                   setActiveOperationalTab('escalas');
                   setModalSearch('');
                 }}
-                className={`text-left bg-[#121620] border rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group hover:border-blue-500/60 hover:shadow-blue-500/10 ${
-                  activeOperationalTab === 'escalas' ? 'border-blue-500 ring-2 ring-blue-500/30' : 'border-blue-500/20'
+                className={`text-left bg-[#080d16]/90 border rounded-2xl p-4 flex flex-col gap-1 shadow-xl shadow-black/50 transition-all cursor-pointer active:scale-95 group hover:border-blue-500/60 hover:shadow-blue-500/10 ${
+                  activeOperationalTab === 'escalas' ? 'border-blue-500 ring-2 ring-blue-500/30' : 'border-white/[0.08]'
                 }`}
                 title="Clique para abrir tabela detalhada com todas as Escalas Operacionais"
               >
@@ -819,8 +819,8 @@ export default function AdminReportsPage() {
                   setActiveOperationalTab('horas');
                   setModalSearch('');
                 }}
-                className={`text-left bg-[#121620] border rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group hover:border-indigo-500/60 hover:shadow-indigo-500/10 ${
-                  activeOperationalTab === 'horas' ? 'border-indigo-500 ring-2 ring-indigo-500/30' : 'border-indigo-500/20'
+                className={`text-left bg-[#080d16]/90 border rounded-2xl p-4 flex flex-col gap-1 shadow-xl shadow-black/50 transition-all cursor-pointer active:scale-95 group hover:border-indigo-500/60 hover:shadow-indigo-500/10 ${
+                  activeOperationalTab === 'horas' ? 'border-indigo-500 ring-2 ring-indigo-500/30' : 'border-white/[0.08]'
                 }`}
                 title="Clique para abrir tabela de Equalização e Ranking de Carga Horária"
               >
@@ -850,8 +850,8 @@ export default function AdminReportsPage() {
                   setActiveOperationalTab('efetivo');
                   setModalSearch('');
                 }}
-                className={`text-left bg-[#121620] border rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group hover:border-emerald-500/60 hover:shadow-emerald-500/10 ${
-                  activeOperationalTab === 'efetivo' ? 'border-emerald-500 ring-2 ring-emerald-500/30' : 'border-emerald-500/20'
+                className={`text-left bg-[#080d16]/90 border rounded-2xl p-4 flex flex-col gap-1 shadow-xl shadow-black/50 transition-all cursor-pointer active:scale-95 group hover:border-emerald-500/60 hover:shadow-emerald-500/10 ${
+                  activeOperationalTab === 'efetivo' ? 'border-emerald-500 ring-2 ring-emerald-500/30' : 'border-white/[0.08]'
                 }`}
                 title="Clique para abrir tabela do Efetivo Empregado e Não Empregado"
               >
@@ -881,8 +881,8 @@ export default function AdminReportsPage() {
                   setActiveOperationalTab('unidades');
                   setModalSearch('');
                 }}
-                className={`text-left bg-[#121620] border rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group hover:border-amber-500/60 hover:shadow-amber-500/10 ${
-                  activeOperationalTab === 'unidades' ? 'border-amber-500 ring-2 ring-amber-500/30' : 'border-amber-500/20'
+                className={`text-left bg-[#080d16]/90 border rounded-2xl p-4 flex flex-col gap-1 shadow-xl shadow-black/50 transition-all cursor-pointer active:scale-95 group hover:border-amber-500/60 hover:shadow-amber-500/10 ${
+                  activeOperationalTab === 'unidades' ? 'border-amber-500 ring-2 ring-amber-500/30' : 'border-white/[0.08]'
                 }`}
                 title="Clique para abrir tabela detalhada por Unidade Apoiada (OPM)"
               >
@@ -969,7 +969,7 @@ export default function AdminReportsPage() {
             </div>
 
             {/* Busca Rápida no Relatório Operacional */}
-            <section className="bg-[#121620] border border-white/10 rounded-2xl p-4 shadow-lg flex items-center justify-between gap-4">
+            <section className="bg-[#080d16]/90 border border-white/[0.08] rounded-2xl p-4 shadow-lg flex items-center justify-between gap-4">
               <div className="relative flex-1 max-w-md">
                 <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-[18px]">
                   search
@@ -979,7 +979,7 @@ export default function AdminReportsPage() {
                   placeholder="Filtrar militar por nome de guerra ou RE..."
                   value={operationalSearch}
                   onChange={(e) => setOperationalSearch(e.target.value)}
-                  className="w-full bg-[#161a24] border border-white/10 text-white rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:border-blue-500"
+                  className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:border-blue-500"
                 />
               </div>
 
@@ -998,7 +998,7 @@ export default function AdminReportsPage() {
 
             {/* 1. VISÃO: UNIDADES APOIADAS (OPMs) */}
             {(activeOperationalTab === 'unidades') && (
-              <section className="bg-[#121620] border border-amber-500/30 rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
+              <section className="bg-[#080d16]/90 border border-amber-500/30 rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
                   <div>
                     <h3 className="text-base font-black text-white flex items-center gap-2">
@@ -1067,7 +1067,7 @@ export default function AdminReportsPage() {
 
             {/* 2. VISÃO: CARGA HORÁRIA & RANKING */}
             {(activeOperationalTab === 'horas') && (
-              <section className="bg-[#121620] border border-indigo-500/30 rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
+              <section className="bg-[#080d16]/90 border border-indigo-500/30 rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
                   <div>
                     <h3 className="text-base font-black text-white flex items-center gap-2">
@@ -1144,7 +1144,7 @@ export default function AdminReportsPage() {
 
             {/* 3. VISÃO: EFETIVO (EMPREGADOS VS NÃO EMPREGADOS) OU VISÃO GERAL */}
             {(activeOperationalTab === 'efetivo' || activeOperationalTab === 'todos') && (
-              <section className="bg-[#121620] border border-white/10 rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
+              <section className="bg-[#080d16]/90 border border-white/[0.08] rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
                   <div>
                     <h3 className="text-base font-black text-white flex items-center gap-2">
@@ -1220,7 +1220,7 @@ export default function AdminReportsPage() {
                                   <div className="flex items-center gap-2.5">
                                     {musician.photo_url ? (
                                       <div
-                                        className="size-8 rounded-full bg-cover bg-center border border-white/10 shrink-0"
+                                        className="size-8 rounded-full bg-cover bg-center border border-white/[0.08] shrink-0"
                                         style={{ backgroundImage: `url(${musician.photo_url})` }}
                                       />
                                     ) : (
@@ -1326,7 +1326,7 @@ export default function AdminReportsPage() {
                                           const funcao = isChief ? 'Comandante da Equipe' : isDriver ? 'Motorista / Condutor' : 'Patrulheiro / Componente';
 
                                           return (
-                                            <div key={s.id} className="bg-[#121620] border border-white/10 rounded-xl p-3 flex flex-col gap-1.5 shadow-sm">
+                                            <div key={s.id} className="bg-[#080d16]/90 border border-white/[0.08] rounded-xl p-3 flex flex-col gap-1.5 shadow-sm">
                                               <div className="flex items-center justify-between">
                                                 <span className="font-extrabold text-white text-xs">
                                                   {fmtDate(s.date)}
@@ -1364,7 +1364,7 @@ export default function AdminReportsPage() {
 
             {/* 4. VISÃO: HISTÓRICO DE ESCALAS OPERACIONAIS OU VISÃO GERAL */}
             {(activeOperationalTab === 'escalas' || activeOperationalTab === 'todos') && (
-              <section className="bg-[#121620] border border-blue-500/30 rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
+              <section className="bg-[#080d16]/90 border border-blue-500/30 rounded-3xl p-4 sm:p-6 shadow-xl flex flex-col gap-4">
                 <div className="border-b border-white/10 pb-3 flex items-center justify-between">
                   <div>
                     <h3 className="text-base font-black text-white flex items-center gap-2">
@@ -1466,17 +1466,17 @@ export default function AdminReportsPage() {
           <div className="flex flex-col gap-6">
 
         {/* Barra de Seleção de Mês e Ano */}
-        <section className="bg-[#121620] border border-white/10 rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+        <section className="bg-[#080d16]/90 border border-white/[0.08] rounded-3xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2 w-full md:w-auto justify-between md:justify-start">
             <button
               onClick={handlePrevMonth}
-              className="size-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-300 hover:text-white transition-colors"
+              className="size-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/[0.08] flex items-center justify-center text-gray-300 hover:text-white transition-colors"
               title="Mês anterior"
             >
               <span className="material-symbols-outlined text-[20px]">chevron_left</span>
             </button>
 
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-[#161a24] border border-white/10">
+            <div className="flex items-center gap-2 px-3 py-1.5 rounded-2xl bg-white/[0.04] border border-white/[0.08]">
               <span className="material-symbols-outlined text-blue-400 text-[20px]">calendar_month</span>
               <span className="text-base sm:text-lg font-black text-white">
                 {MONTH_NAMES[selectedMonth]} de {selectedYear}
@@ -1485,7 +1485,7 @@ export default function AdminReportsPage() {
 
             <button
               onClick={handleNextMonth}
-              className="size-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/10 flex items-center justify-center text-gray-300 hover:text-white transition-colors"
+              className="size-10 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/[0.08] flex items-center justify-center text-gray-300 hover:text-white transition-colors"
               title="Próximo mês"
             >
               <span className="material-symbols-outlined text-[20px]">chevron_right</span>
@@ -1505,7 +1505,7 @@ export default function AdminReportsPage() {
             <select
               value={selectedYear}
               onChange={(e) => setSelectedYear(Number(e.target.value))}
-              className="bg-[#161a24] border border-white/10 text-white rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none focus:border-blue-500"
+              className="bg-white/[0.04] border border-white/[0.08] text-white rounded-xl px-3 py-1.5 text-xs font-bold focus:outline-none focus:border-blue-500"
             >
               {[2024, 2025, 2026, 2027].map(yr => (
                 <option key={yr} value={yr}>{yr}</option>
@@ -1524,7 +1524,7 @@ export default function AdminReportsPage() {
               setActiveTableModal('mus_servicos');
               setModalSearch('');
             }}
-            className="text-left bg-[#121620] border border-blue-500/20 hover:border-blue-500/60 rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group"
+            className="text-left bg-[#080d16]/90 border border-blue-500/20 hover:border-blue-500/60 rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group"
             title="Clique para abrir tabela detalhada com todos os Serviços Musicais do Mês"
           >
             <div className="flex items-center justify-between w-full">
@@ -1552,7 +1552,7 @@ export default function AdminReportsPage() {
               setActiveTableModal('mus_participacoes');
               setModalSearch('');
             }}
-            className="text-left bg-[#121620] border border-purple-500/20 hover:border-purple-500/60 rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group"
+            className="text-left bg-[#080d16]/90 border border-purple-500/20 hover:border-purple-500/60 rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group"
             title="Clique para abrir tabela detalhada de Participações do Efetivo"
           >
             <div className="flex items-center justify-between w-full">
@@ -1579,7 +1579,7 @@ export default function AdminReportsPage() {
             onClick={() => {
               setSortBy(sortBy === 'mais_escalados' ? 'menos_escalados' : 'mais_escalados');
             }}
-            className="text-left bg-[#121620] border border-amber-500/20 hover:border-amber-500/60 rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group"
+            className="text-left bg-[#080d16]/90 border border-amber-500/20 hover:border-amber-500/60 rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group"
             title="Clique para ordenar entre Mais e Menos Escalados"
           >
             <div className="flex items-center justify-between w-full">
@@ -1607,7 +1607,7 @@ export default function AdminReportsPage() {
               setActiveTableModal('mus_ciencia');
               setModalSearch('');
             }}
-            className="text-left bg-[#121620] border border-emerald-500/20 hover:border-emerald-500/60 rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group"
+            className="text-left bg-[#080d16]/90 border border-emerald-500/20 hover:border-emerald-500/60 rounded-2xl p-4 flex flex-col gap-1 shadow-lg transition-all cursor-pointer active:scale-95 group"
             title="Clique para abrir tabela de Controle de Confirmação e Ciência das Escalas"
           >
             <div className="flex items-center justify-between w-full">
@@ -1630,7 +1630,7 @@ export default function AdminReportsPage() {
         </section>
 
         {/* Barra de Filtros e Busca */}
-        <section className="bg-[#121620] border border-white/10 rounded-2xl p-4 flex flex-col gap-3 shadow-lg">
+        <section className="bg-[#080d16]/90 border border-white/[0.08] rounded-2xl p-4 flex flex-col gap-3 shadow-lg">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             
             {/* Campo de Busca */}
@@ -1643,7 +1643,7 @@ export default function AdminReportsPage() {
                 placeholder="Buscar por nome, guerra ou posto..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full bg-[#161a24] border border-white/10 rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
+                className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl pl-9 pr-3 py-2 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 transition-colors"
               />
               {searchTerm && (
                 <button
@@ -1660,7 +1660,7 @@ export default function AdminReportsPage() {
               <select
                 value={selectedInstrument}
                 onChange={(e) => setSelectedInstrument(e.target.value)}
-                className="w-full bg-[#161a24] border border-white/10 rounded-xl px-3 py-2 text-xs font-semibold text-gray-200 focus:outline-none focus:border-blue-500 transition-colors"
+                className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-2 text-xs font-semibold text-gray-200 focus:outline-none focus:border-blue-500 transition-colors"
               >
                 <option value="todos">Todos os Naipes / Instrumentos</option>
                 {availableInstruments.map(inst => (
@@ -1674,7 +1674,7 @@ export default function AdminReportsPage() {
               <select
                 value={selectedFormat}
                 onChange={(e) => setSelectedFormat(e.target.value)}
-                className="w-full bg-[#161a24] border border-white/10 rounded-xl px-3 py-2 text-xs font-semibold text-gray-200 focus:outline-none focus:border-blue-500 transition-colors"
+                className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-2 text-xs font-semibold text-gray-200 focus:outline-none focus:border-blue-500 transition-colors"
               >
                 <option value="todos">Todos os Formatos</option>
                 <option value="apresentacoes">Apresentações / Concertos</option>
@@ -1688,7 +1688,7 @@ export default function AdminReportsPage() {
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as any)}
-                className="w-full bg-[#161a24] border border-white/10 rounded-xl px-3 py-2 text-xs font-semibold text-gray-200 focus:outline-none focus:border-blue-500 transition-colors"
+                className="w-full bg-white/[0.04] border border-white/[0.08] rounded-xl px-3 py-2 text-xs font-semibold text-gray-200 focus:outline-none focus:border-blue-500 transition-colors"
               >
                 <option value="mais_escalados">Ordenar: Mais escalados</option>
                 <option value="menos_escalados">Ordenar: Menos escalados</option>
@@ -1747,11 +1747,11 @@ export default function AdminReportsPage() {
           </div>
 
           {loading ? (
-            <div className="bg-[#121620] rounded-2xl p-12 flex items-center justify-center border border-white/10">
+            <div className="bg-[#080d16]/90 rounded-2xl p-12 flex items-center justify-center border border-white/[0.08]">
               <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500"></div>
             </div>
           ) : filteredReportData.length === 0 ? (
-            <div className="bg-[#121620] rounded-2xl p-10 text-center flex flex-col items-center justify-center gap-3 border border-dashed border-white/10">
+            <div className="bg-[#080d16]/90 rounded-2xl p-10 text-center flex flex-col items-center justify-center gap-3 border border-dashed border-white/10">
               <span className="material-symbols-outlined text-gray-600 text-5xl">person_search</span>
               <p className="text-sm font-semibold text-gray-400">Nenhum militar encontrado com os filtros selecionados.</p>
             </div>
@@ -1767,7 +1767,7 @@ export default function AdminReportsPage() {
                 return (
                   <div
                     key={musician.id}
-                    className="bg-[#121620] border border-white/10 rounded-2xl overflow-hidden transition-all shadow-md hover:border-white/20"
+                    className="bg-[#080d16]/90 border border-white/[0.08] rounded-2xl overflow-hidden transition-all shadow-md hover:border-white/20"
                   >
                     {/* Linha principal do militar */}
                     <div
@@ -1779,7 +1779,7 @@ export default function AdminReportsPage() {
                         <div className="relative shrink-0">
                           {musician.photo_url ? (
                             <div
-                              className="size-11 rounded-xl bg-center bg-cover border border-white/10"
+                              className="size-11 rounded-xl bg-center bg-cover border border-white/[0.08]"
                               style={{ backgroundImage: `url(${musician.photo_url})` }}
                             />
                           ) : (
@@ -1875,7 +1875,7 @@ export default function AdminReportsPage() {
                           </div>
 
                           <button
-                            className="size-8 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-gray-400 hover:text-white transition-transform"
+                            className="size-8 rounded-full bg-white/5 border border-white/[0.08] flex items-center justify-center text-gray-400 hover:text-white transition-transform"
                             style={{ transform: isExpanded ? 'rotate(180deg)' : 'rotate(0deg)' }}
                             title="Expandir detalhes"
                           >
@@ -2001,10 +2001,10 @@ export default function AdminReportsPage() {
               initial={{ opacity: 0, scale: 0.95, y: 15 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              className="bg-[#121620] border border-white/10 rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden"
+              className="bg-[#0b101b]/95 backdrop-blur-2xl border border-white/[0.08] rounded-3xl w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl shadow-black/80 overflow-hidden"
             >
               {/* Header do Modal */}
-              <div className="px-5 py-4 border-b border-white/10 flex items-center justify-between gap-4 bg-[#161a24]">
+              <div className="px-5 py-4 border-b border-white/[0.08] flex items-center justify-between gap-4 bg-[#080d16]">
                 <div className="flex items-center gap-3">
                   <div className="size-10 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-[22px]">
@@ -2036,7 +2036,7 @@ export default function AdminReportsPage() {
                   <button
                     type="button"
                     onClick={() => window.print()}
-                    className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-colors border border-white/5"
+                    className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-gray-300 hover:text-white transition-colors border border-white/[0.08]"
                     title="Imprimir esta tabela"
                   >
                     <span className="material-symbols-outlined text-[20px]">print</span>
@@ -2044,7 +2044,7 @@ export default function AdminReportsPage() {
                   <button
                     type="button"
                     onClick={() => setActiveTableModal(null)}
-                    className="p-2 rounded-xl bg-white/5 hover:bg-white/10 text-gray-300 hover:text-white transition-colors border border-white/5"
+                    className="p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-gray-300 hover:text-white transition-colors border border-white/[0.08]"
                     title="Fechar janela"
                   >
                     <span className="material-symbols-outlined text-[20px]">close</span>
@@ -2053,7 +2053,7 @@ export default function AdminReportsPage() {
               </div>
 
               {/* Barra de Filtros Internos do Modal */}
-              <div className="px-5 py-3 border-b border-white/5 bg-[#121620] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="px-5 py-3 border-b border-white/[0.08] bg-[#080d16]/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="relative flex-1 max-w-sm">
                   <span className="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 text-[18px]">
                     search
@@ -2063,7 +2063,7 @@ export default function AdminReportsPage() {
                     placeholder="Buscar registro nesta tabela..."
                     value={modalSearch}
                     onChange={(e) => setModalSearch(e.target.value)}
-                    className="w-full bg-[#161a24] border border-white/10 text-white rounded-xl pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:border-blue-500"
+                    className="w-full bg-white/[0.04] border border-white/[0.08] text-white rounded-xl pl-9 pr-3 py-1.5 text-xs focus:outline-none focus:border-blue-500"
                   />
                 </div>
 
@@ -2402,12 +2402,12 @@ export default function AdminReportsPage() {
               </div>
 
               {/* Rodapé do Modal */}
-              <div className="px-5 py-3 border-t border-white/10 bg-[#161a24] flex items-center justify-between text-xs text-gray-400">
+              <div className="px-5 py-3 border-t border-white/[0.08] bg-[#080d16] flex items-center justify-between text-xs text-gray-400">
                 <span>PMPR • Banda de Música • Relatório Gerencial</span>
                 <button
                   type="button"
                   onClick={() => setActiveTableModal(null)}
-                  className="px-4 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold transition-colors"
+                  className="px-4 py-1.5 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-white font-bold transition-colors border border-white/[0.08]"
                 >
                   Fechar
                 </button>

@@ -1028,11 +1028,11 @@ export default function AdminNewScalePage() {
             <span className="material-symbols-outlined text-[44px]">check_circle</span>
           </div>
 
-          <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+          <h2 className="text-2xl font-bold text-white mb-2">
             Escalas Publicadas com Sucesso!
           </h2>
 
-          <p className="text-gray-500 dark:text-gray-400 text-sm leading-relaxed mb-6">
+          <p className="text-gray-400 text-sm leading-relaxed mb-6">
             A rotina e os serviços para o dia <strong className="text-gray-800 dark:text-gray-200">{formattedDate}</strong> foram salvos no sistema e o efetivo foi notificado.
           </p>
 
@@ -1042,13 +1042,13 @@ export default function AdminNewScalePage() {
               <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-2">
                 Serviços Cadastrados ({createdScales.length})
               </span>
-              <ul className="space-y-1.5 text-xs text-gray-700 dark:text-gray-300">
+              <ul className="space-y-1.5 text-xs text-gray-300">
                 {createdScales.map((s, idx) => (
                   <li key={idx} className="flex items-center justify-between gap-2">
                     <span className="font-semibold truncate">
                       {s.format === 'Expediente Administrativo' ? '🏛️ Expediente Administrativo' : `🎺 ${s.title || s.format}`}
                     </span>
-                    <span className="text-[11px] text-gray-500 dark:text-gray-400 whitespace-nowrap">
+                    <span className="text-[11px] text-gray-400 whitespace-nowrap">
                       {s.startTime ? `${s.startTime}${s.endTime ? ` - ${s.endTime}` : ''}` : ''}
                     </span>
                   </li>
@@ -1126,31 +1126,31 @@ export default function AdminNewScalePage() {
 
   return (
     <div className="bg-transparent font-sans flex flex-col items-center lg:items-stretch w-full">
-      <div className="relative w-full max-w-md lg:max-w-none bg-background-light dark:bg-[#121620]/90 backdrop-blur-xl lg:rounded-3xl lg:border lg:border-white/10 flex flex-col h-full min-h-screen lg:min-h-0 shadow-2xl pb-28">
-        <header className="sticky top-0 z-20 bg-background-light/95 dark:bg-[#121620]/95 backdrop-blur-md px-4 lg:px-6 py-3.5 flex items-center justify-between border-b border-gray-200 dark:border-white/10 lg:rounded-t-3xl">
+      <div className="relative w-full max-w-md lg:max-w-none bg-[#0b101b]/95 backdrop-blur-2xl lg:rounded-3xl border border-white/[0.08] flex flex-col h-full min-h-screen lg:min-h-0 shadow-2xl shadow-black/80 text-white pb-28">
+        <header className="sticky top-0 z-20 bg-[#0b101b]/95 backdrop-blur-md px-4 lg:px-6 py-3.5 flex items-center justify-between border-b border-white/[0.08] lg:rounded-t-3xl">
           <Link href="/admin/scales">
-            <button className="flex items-center justify-center p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors text-gray-900 dark:text-white">
+            <button className="flex items-center justify-center p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-colors text-white">
               <span className="material-symbols-outlined">close</span>
             </button>
           </Link>
           <div className="flex flex-col items-center flex-1">
-            <h1 className="text-lg font-bold text-gray-900 dark:text-white leading-none">Nova Escala</h1>
-            <span className="text-[9px] font-black text-primary uppercase tracking-widest mt-1 bg-primary/10 px-2 py-0.5 rounded-full">Multi-Escala v2</span>
+            <h1 className="text-lg font-black text-white leading-none tracking-tight">Nova Escala</h1>
+            <span className="text-[9px] font-black text-blue-400 uppercase tracking-widest mt-1 bg-blue-500/15 border border-blue-500/30 px-2 py-0.5 rounded-full">Multi-Escala v2</span>
           </div>
           <div className="size-10" /> {/* Spacer */}
         </header>
 
         {/* Quick nav Gestor - Nova Escala, Escala Operacional, Previsão de Serviço, Permuta */}
-        <div className="px-4 lg:px-6 py-3 flex items-center gap-2 overflow-x-auto no-scrollbar bg-white dark:bg-gray-900/60 border-b border-gray-100 dark:border-white/10 shrink-0">
-          <button type="button" className="flex h-9 shrink-0 items-center justify-center rounded-full bg-primary px-4 sm:px-5 text-xs sm:text-sm font-bold text-white shadow-lg shadow-primary/20 whitespace-nowrap">Nova Escala</button>
+        <div className="px-4 lg:px-6 py-3 flex items-center gap-2 overflow-x-auto no-scrollbar bg-[#070b12]/90 border-b border-white/[0.08] shrink-0">
+          <button type="button" className="flex h-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 border border-blue-400/30 px-4 sm:px-5 text-xs sm:text-sm font-black text-white shadow-lg shadow-blue-900/50 whitespace-nowrap cursor-pointer">Nova Escala</button>
           <Link href="/admin/scales/operational" className="shrink-0">
-            <button type="button" className="flex h-9 shrink-0 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-900/20 px-4 sm:px-5 text-xs sm:text-sm font-bold text-blue-700 dark:text-blue-400 hover:bg-blue-100 transition-colors border border-blue-200 dark:border-blue-800 shadow-sm whitespace-nowrap">Nova Escala Operacional</button>
+            <button type="button" className="flex h-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 sm:px-5 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors whitespace-nowrap cursor-pointer">Nova Escala Operacional</button>
           </Link>
           <Link href="/admin/forecasts" className="shrink-0">
-            <button type="button" className="flex h-9 shrink-0 items-center justify-center rounded-full bg-amber-100 dark:bg-amber-900/30 px-4 sm:px-5 text-xs sm:text-sm font-bold text-amber-700 dark:text-amber-400 hover:bg-amber-200 transition-colors border border-amber-200 dark:border-amber-800 shadow-sm whitespace-nowrap">Previsão de Serviço</button>
+            <button type="button" className="flex h-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 sm:px-5 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors whitespace-nowrap cursor-pointer">Previsão de Serviço</button>
           </Link>
           <Link href="/admin/swaps" className="shrink-0">
-            <button type="button" className="flex h-9 shrink-0 items-center justify-center rounded-full bg-gray-100 dark:bg-gray-800 px-4 sm:px-5 text-xs sm:text-sm font-medium text-gray-600 dark:text-gray-400 hover:bg-gray-200 transition-colors whitespace-nowrap">Permuta</button>
+            <button type="button" className="flex h-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] px-4 sm:px-5 text-xs sm:text-sm font-semibold text-slate-300 hover:text-white hover:bg-white/[0.08] transition-colors whitespace-nowrap cursor-pointer">Permuta</button>
           </Link>
         </div>
 
@@ -1186,8 +1186,8 @@ export default function AdminNewScalePage() {
           )}
 
           <div className="flex flex-col gap-2">
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Criar Escala de Serviço</h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">Selecione a data e organize a rotina administrativa e eventos.</p>
+            <h2 className="text-xl font-bold text-white">Criar Escala de Serviço</h2>
+            <p className="text-sm text-gray-400 leading-relaxed">Selecione a data e organize a rotina administrativa e eventos.</p>
           </div>
 
           {/* Atalho para Escaneamento e Importação de Escala Externa */}
@@ -1199,12 +1199,12 @@ export default function AdminNewScalePage() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <p className="text-sm font-bold text-gray-900 dark:text-white truncate">Importar Escala de Documento / PDF</p>
+                    <p className="text-sm font-bold text-white truncate">Importar Escala de Documento / PDF</p>
                     <span className="text-[10px] font-black uppercase tracking-wider bg-indigo-500/20 text-indigo-400 px-2 py-0.5 rounded-full shrink-0">
                       Automático
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 line-clamp-1">
+                  <p className="text-xs text-gray-400 mt-0.5 line-clamp-1">
                     Faça upload de PDF ou texto de escala externa para varrer e marcar os músicos automaticamente com suas funções.
                   </p>
                 </div>
@@ -1222,23 +1222,23 @@ export default function AdminNewScalePage() {
           )}
 
           {/* 1. Seleção da Data e Tipo (Compartilhada) */}
-          <div className="bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-100 dark:border-gray-800 flex flex-col gap-4 shadow-sm">
+          <div className="bg-[#080d16]/90 p-5 rounded-3xl border border-white/[0.08] flex flex-col gap-4 shadow-xl shadow-black/50">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <label className="flex flex-col gap-2 min-w-0">
-                <span className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider truncate">Data Geral</span>
+                <span className="text-sm font-bold text-gray-300 uppercase tracking-wider truncate">Data Geral</span>
                 <input 
                   type="date" value={sharedDate} onChange={e => setSharedDate(e.target.value)}
-                  className="w-full min-w-0 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-primary outline-none transition-all" 
+                  className="w-full min-w-0 rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-4 py-3 text-sm focus:ring-2 focus:ring-primary outline-none transition-all" 
                 />
               </label>
               
               <label className="flex flex-col gap-2 min-w-0">
-                <span className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider truncate">Tipo</span>
+                <span className="text-sm font-bold text-gray-300 uppercase tracking-wider truncate">Tipo</span>
                 <div className="relative min-w-0">
                   <select 
                     value={sharedClassification} 
                     onChange={e => setSharedClassification(e.target.value)}
-                    className="w-full min-w-0 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-4 py-3 text-sm focus:ring-2 focus:ring-primary outline-none transition-all appearance-none"
+                    className="w-full min-w-0 rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-4 py-3 text-sm focus:ring-2 focus:ring-primary outline-none transition-all appearance-none"
                   >
                     <option className="text-gray-900 bg-white dark:bg-gray-800 dark:text-white" value="completa">Escala Completa</option>
                     <option className="text-gray-900 bg-white dark:bg-gray-800 dark:text-white" value="provisoria">Escala Provisória</option>
@@ -1254,7 +1254,7 @@ export default function AdminNewScalePage() {
             {sharedClassification !== 'folga' && (
               <label className="flex flex-col gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
+                  <span className="text-sm font-bold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-[18px] text-primary">draw</span>
                     Responsável por Assinar a Escala (PDF)
                   </span>
@@ -1264,7 +1264,7 @@ export default function AdminNewScalePage() {
                   <select 
                     value={signerSelection} 
                     onChange={e => setSignerSelection(e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-4 py-3 text-sm focus:ring-2 focus:ring-primary outline-none transition-all appearance-none"
+                    className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white text-white px-4 py-3 text-sm focus:ring-2 focus:ring-primary outline-none transition-all appearance-none"
                   >
                     <option value="">— Selecione o Responsável pela Assinatura —</option>
                     {signerOptions.map(opt => (
@@ -1284,7 +1284,7 @@ export default function AdminNewScalePage() {
           {sharedClassification !== 'folga' && (
             <>
               {/* Abas: Formulário / Quadro de Escalação */}
-              <div className="grid grid-cols-2 gap-1 p-1 bg-gray-100 dark:bg-gray-800 rounded-xl" role="tablist">
+              <div className="grid grid-cols-2 gap-1.5 p-1.5 bg-[#080d16]/90 rounded-2xl border border-white/[0.08]" role="tablist">
                 {([['form', 'Formulário', 'edit_note'], ['board', 'Quadro de Escalação', 'groups']] as const).map(([mode, label, icon]) => (
                   <button
                     key={mode}
@@ -1305,7 +1305,7 @@ export default function AdminNewScalePage() {
               {boardWin && (
                 <PopoutWindow win={boardWin} title="Quadro de Escalação — Banda de Música PMPR" onClose={() => setBoardWin(null)}>
                   <div className="flex flex-col gap-3">
-                    <h1 className="text-lg font-bold text-gray-900 dark:text-white">Quadro de Escalação</h1>
+                    <h1 className="text-lg font-bold text-white">Quadro de Escalação</h1>
                     {error && <div className="bg-red-50 text-red-600 p-3 rounded-xl border border-red-100 text-sm font-semibold">{error}</div>}
                     <AvailabilityBoard
                       date={sharedDate}
@@ -1333,7 +1333,7 @@ export default function AdminNewScalePage() {
               ) : (
               <>
               {/* 2. Bloco: Expediente Administrativo */}
-              <div className={`bg-white dark:bg-gray-900 rounded-xl border flex flex-col shadow-sm overflow-hidden transition-all ${includeExpediente ? 'border-blue-100 dark:border-blue-900/30' : 'border-gray-200 dark:border-gray-800 opacity-70'}`}>
+              <div className={`bg-[#080d16]/90 rounded-3xl border border-white/[0.08] flex flex-col shadow-xl shadow-black/50 overflow-hidden transition-all ${includeExpediente ? 'border-blue-100 dark:border-blue-900/30' : 'border-gray-200 dark:border-gray-800 opacity-70'}`}>
             <div className="px-4 py-4 flex items-center justify-between w-full">
               <label className="flex items-center gap-3 cursor-pointer group">
                 <div className="relative inline-flex items-center">
@@ -1361,11 +1361,11 @@ export default function AdminNewScalePage() {
                 <div className="grid grid-cols-2 gap-3 min-w-0">
                   <label className="flex flex-col gap-2 min-w-0">
                     <span className="text-xs font-bold text-gray-500 uppercase truncate">Início</span>
-                    <input type="time" value={expediente.startTime} onChange={e => setExpediente(p => ({ ...p, startTime: e.target.value }))} className="w-full min-w-0 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2.5 text-sm outline-none" />
+                    <input type="time" value={expediente.startTime} onChange={e => setExpediente(p => ({ ...p, startTime: e.target.value }))} className="w-full min-w-0 rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2.5 text-sm outline-none" />
                   </label>
                   <label className="flex flex-col gap-2 min-w-0">
                     <span className="text-xs font-bold text-gray-500 uppercase truncate">Término</span>
-                    <input type="time" value={expediente.endTime} onChange={e => setExpediente(p => ({ ...p, endTime: e.target.value }))} className="w-full min-w-0 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2.5 text-sm outline-none" />
+                    <input type="time" value={expediente.endTime} onChange={e => setExpediente(p => ({ ...p, endTime: e.target.value }))} className="w-full min-w-0 rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2.5 text-sm outline-none" />
                   </label>
                 </div>
 
@@ -1374,7 +1374,7 @@ export default function AdminNewScalePage() {
                     <span className="text-[10px] font-bold text-gray-500 uppercase">Referência</span>
                     <button type="button" onClick={() => setExpediente(p => ({ ...p, referencia: 'Determinação do Sr. Maestro Chefe da Banda de Música.' }))} className="text-[9px] font-black text-primary uppercase">Padrão Maestro</button>
                   </div>
-                  <input type="text" value={expediente.referencia} onChange={e => setExpediente(p => ({ ...p, referencia: e.target.value }))} className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2.5 text-sm outline-none" placeholder="Referência..." />
+                  <input type="text" value={expediente.referencia} onChange={e => setExpediente(p => ({ ...p, referencia: e.target.value }))} className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2.5 text-sm outline-none" placeholder="Referência..." />
                 </label>
 
                 {/* Roles Selection */}
@@ -1392,7 +1392,7 @@ export default function AdminNewScalePage() {
                         <select 
                           value={(expediente as any)[r.field]} 
                           onChange={e => setExpediente(p => ({ ...p, [r.field]: e.target.value }))}
-                          className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 text-gray-900 dark:text-white px-3 py-2.5 text-sm appearance-none outline-none"
+                          className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white text-white px-3 py-2.5 text-sm appearance-none outline-none"
                         >
                           <option className="text-gray-900 bg-white dark:bg-gray-800 dark:text-white" value="">— Selecione —</option>
                           {musicians.filter(m => r.role ? (m.instrument || '').toLowerCase() === r.role : isAdminFunction(m)).map(m => {
@@ -1470,12 +1470,12 @@ export default function AdminNewScalePage() {
                 key={service.id} 
                 initial={{ opacity: 0, y: 20 }} 
                 animate={{ opacity: 1, y: 0 }}
-                className="bg-white dark:bg-gray-900 p-4 rounded-xl border border-gray-100 dark:border-gray-800 flex flex-col gap-4 shadow-lg ring-1 ring-black/5"
+                className="bg-[#080d16]/90 p-5 sm:p-6 rounded-3xl border border-white/[0.08] flex flex-col gap-4 shadow-2xl shadow-black/60"
               >
                 <div className="flex items-center justify-between border-b border-gray-50 dark:border-gray-800 pb-3">
                   <div className="flex items-center gap-2">
                     <div className="size-6 rounded-full bg-primary text-white flex items-center justify-center text-[10px] font-black">{index + 1}</div>
-                    <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-tighter">Escala de Serviço Extra</h3>
+                    <h3 className="text-sm font-bold text-white uppercase tracking-tighter">Escala de Serviço Extra</h3>
                   </div>
                   <button type="button" onClick={() => removeExtraService(service.id)} className="text-red-500 p-1 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg transition-all">
                     <span className="material-symbols-outlined text-[20px]">delete</span>
@@ -1486,7 +1486,7 @@ export default function AdminNewScalePage() {
                   <span className="text-xs font-bold text-gray-500 uppercase">Título do Evento</span>
                   <input 
                     type="text" value={service.title} onChange={e => updateExtraService(service.id, 'title', e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2.5 text-sm outline-none" placeholder="Ex: Concerto de Natal" 
+                    className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2.5 text-sm outline-none" placeholder="Ex: Concerto de Natal" 
                   />
                 </label>
 
@@ -1495,7 +1495,7 @@ export default function AdminNewScalePage() {
                   <div className="relative">
                     <select 
                       value={service.format} onChange={e => updateExtraService(service.id, 'format', e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2.5 text-sm outline-none appearance-none transition-all"
+                      className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2.5 text-sm outline-none appearance-none transition-all"
                     >
                       <option>Ensaio</option>
                       <option>Expediente Administrativo</option>
@@ -1515,7 +1515,7 @@ export default function AdminNewScalePage() {
                   <span className="text-[10px] font-bold text-gray-500 uppercase">Formação Musical</span>
                   <input 
                     type="text" value={service.musicalFormation || ''} onChange={e => updateExtraService(service.id, 'musicalFormation', e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2.5 text-sm outline-none" placeholder="Ex: Banda Completa, Quarteto de Saxofones, etc." 
+                    className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2.5 text-sm outline-none" placeholder="Ex: Banda Completa, Quarteto de Saxofones, etc." 
                   />
                 </label>
 
@@ -1524,7 +1524,7 @@ export default function AdminNewScalePage() {
                     <span className="text-[10px] font-bold text-gray-500 uppercase">Descreva o Formato</span>
                     <input 
                       type="text" value={service.customFormat} onChange={e => updateExtraService(service.id, 'customFormat', e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm outline-none" 
+                      className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2 text-sm outline-none" 
                     />
                   </label>
                 )}
@@ -1546,7 +1546,7 @@ export default function AdminNewScalePage() {
                             updateTripDetails(service.id, 'departureFromCuritiba', e.target.value);
                             updateExtraService(service.id, 'departureTime', e.target.value);
                           }}
-                          className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
+                          className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2 text-sm"
                         />
                       </label>
                       <label className="flex flex-col gap-1.5">
@@ -1555,7 +1555,7 @@ export default function AdminNewScalePage() {
                           type="time"
                           value={service.tripDetails?.arrivalAtDestination || ''}
                           onChange={e => updateTripDetails(service.id, 'arrivalAtDestination', e.target.value)}
-                          className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
+                          className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2 text-sm"
                         />
                       </label>
                     </div>
@@ -1647,7 +1647,7 @@ export default function AdminNewScalePage() {
                           updateTripDetails(service.id, 'returnToCuritiba', e.target.value);
                           updateExtraService(service.id, 'returnTime', e.target.value);
                         }}
-                        className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 px-3 py-2 text-sm"
+                        className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2 text-sm"
                       />
                     </label>
                   </div>
@@ -1662,14 +1662,14 @@ export default function AdminNewScalePage() {
                       )}
                       <label className={`flex flex-col gap-1.5 min-w-0 ${(service.format === 'Ensaio' || service.format === 'Expediente Administrativo') ? 'col-span-2' : ''}`}>
                         <span className="text-[10px] font-bold text-gray-500 uppercase truncate">Início</span>
-                        <input type="time" value={service.startTime} onChange={e => updateExtraService(service.id, 'startTime', e.target.value)} className="w-full min-w-0 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm" />
+                        <input type="time" value={service.startTime} onChange={e => updateExtraService(service.id, 'startTime', e.target.value)} className="w-full min-w-0 rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2 text-sm" />
                       </label>
                     </div>
 
                     <div className="grid grid-cols-2 gap-3 min-w-0">
                       <label className="flex flex-col gap-1.5 min-w-0">
                         <span className="text-[10px] font-bold text-gray-500 uppercase truncate">Término</span>
-                        <input type="time" value={service.endTime} onChange={e => updateExtraService(service.id, 'endTime', e.target.value)} className="w-full min-w-0 rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm" />
+                        <input type="time" value={service.endTime} onChange={e => updateExtraService(service.id, 'endTime', e.target.value)} className="w-full min-w-0 rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2 text-sm" />
                       </label>
                       {service.format !== 'Ensaio' && service.format !== 'Expediente Administrativo' && (
                         <label className="flex flex-col gap-1.5 min-w-0">
@@ -1681,7 +1681,7 @@ export default function AdminNewScalePage() {
 
                     <label className="flex flex-col gap-1.5">
                       <span className="text-xs font-bold text-gray-500 uppercase">Local</span>
-                      <input type="text" value={service.location} onChange={e => updateExtraService(service.id, 'location', e.target.value)} className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2.5 text-sm" />
+                      <input type="text" value={service.location} onChange={e => updateExtraService(service.id, 'location', e.target.value)} className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2.5 text-sm" />
                     </label>
                   </>
                 )}
@@ -1691,7 +1691,7 @@ export default function AdminNewScalePage() {
                   <div className="relative">
                     <select 
                       value={service.uniform} onChange={e => updateExtraService(service.id, 'uniform', e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2.5 text-sm outline-none appearance-none transition-all"
+                      className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2.5 text-sm outline-none appearance-none transition-all"
                     >
                       <option>Especial A1-A / A1-B</option>
                       <option>Outros</option>
@@ -1707,7 +1707,7 @@ export default function AdminNewScalePage() {
                     <span className="text-[10px] font-bold text-gray-500 uppercase">Descreva o Uniforme</span>
                     <input 
                       type="text" value={service.customUniform} onChange={e => updateExtraService(service.id, 'customUniform', e.target.value)}
-                      className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm outline-none" 
+                      className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2 text-sm outline-none" 
                     />
                   </label>
                 )}
@@ -1716,7 +1716,7 @@ export default function AdminNewScalePage() {
                   <span className="text-xs font-bold text-gray-500 uppercase">Observações:</span>
                   <textarea 
                     value={service.repertoire} onChange={e => updateExtraService(service.id, 'repertoire', e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm outline-none resize-none font-mono" rows={3} placeholder={'Observações da escala, repertório ou orientações...'}
+                    className="w-full rounded-xl border border-white/[0.10] bg-white/[0.03] hover:bg-white/[0.05] focus:border-blue-500 text-white px-3 py-2 text-sm outline-none resize-none font-mono" rows={3} placeholder={'Observações da escala, repertório ou orientações...'}
                   />
                 </label>
 
@@ -1729,7 +1729,7 @@ export default function AdminNewScalePage() {
                   <select 
                     value={service.serviceChief} 
                     onChange={e => updateExtraService(service.id, 'serviceChief', e.target.value)}
-                    className="w-full rounded-xl border border-amber-200 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-900/5 text-gray-900 dark:text-white px-3 py-2.5 text-sm outline-none"
+                    className="w-full rounded-xl border border-amber-200 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-900/5 text-white px-3 py-2.5 text-sm outline-none"
                   >
                     <option className="text-gray-900 bg-white dark:bg-gray-800 dark:text-white" value="">— Selecione o Chefe —</option>
                     {musicians.filter(m => isMusicianAvailable(m, sharedDate)).map(m => (
@@ -1782,7 +1782,7 @@ export default function AdminNewScalePage() {
             <button 
               type="button" 
               onClick={addExtraService}
-              className="w-full py-8 rounded-2xl border-2 border-dashed border-primary/30 bg-primary/5 text-primary hover:bg-primary/10 hover:border-primary transition-all flex flex-col items-center justify-center gap-2 font-black text-xs uppercase tracking-[0.2em] shadow-sm shadow-primary/5 min-h-[200px]"
+              className="w-full py-8 rounded-3xl border-2 border-dashed border-blue-500/30 bg-blue-500/5 text-blue-400 hover:bg-blue-500/10 hover:border-blue-500/60 transition-all flex flex-col items-center justify-center gap-2 font-black text-xs uppercase tracking-[0.2em] shadow-xl shadow-black/40 min-h-[220px] cursor-pointer"
             >
               <span className="material-symbols-outlined text-[36px]">add_circle</span>
               Acrescentar Mais um Serviço Extra
@@ -1795,12 +1795,12 @@ export default function AdminNewScalePage() {
 
         </main>
 
-        <footer className="fixed bottom-0 left-0 right-0 p-4 bg-white/95 dark:bg-background-dark/95 backdrop-blur-md border-t border-gray-100 dark:border-gray-800 z-30 flex items-center justify-center">
+        <footer className="fixed bottom-0 left-0 right-0 p-4 bg-[#0b101b]/95 backdrop-blur-2xl border-t border-white/[0.08] shadow-2xl shadow-black/80 z-30 flex items-center justify-center">
           <div className="w-full max-w-md lg:max-w-xl">
             <button 
               disabled={loading || !sharedDate || (userRole !== 'admin' && userRole !== 'master' && userRole !== 'manager' && user?.email !== 'heliomardejesus87@gmail.com')}
               onClick={() => handleCreateScale(false)}
-              className="w-full h-14 rounded-xl bg-primary text-white font-black shadow-lg shadow-primary/20 hover:scale-[1.02] transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50 disabled:active:scale-100 uppercase tracking-widest"
+              className="w-full h-14 rounded-2xl bg-blue-600 hover:bg-blue-500 border border-blue-400/30 text-white font-black shadow-lg shadow-blue-900/50 hover:scale-[1.01] transition-all active:scale-[0.98] flex items-center justify-center gap-2 disabled:opacity-50 disabled:active:scale-100 uppercase tracking-widest cursor-pointer"
             >
               {loading ? (
                 <span className="material-symbols-outlined animate-spin text-[24px]">progress_activity</span>

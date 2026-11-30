@@ -467,7 +467,7 @@ export default function DashboardPage() {
   if (isInactive) {
     return (
       <div className="bg-background-light dark:bg-background-dark min-h-screen flex items-center justify-center p-6 text-center font-sans">
-        <div className="bg-white dark:bg-[#1A202C] p-8 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 max-w-sm flex flex-col items-center">
+        <div className="bg-[#0b101b]/95 backdrop-blur-2xl p-8 rounded-3xl shadow-2xl shadow-black/80 border border-white/[0.08] max-w-sm flex flex-col items-center text-white">
           <div className="size-20 rounded-full border-4 border-red-100 dark:border-red-900/30 bg-red-50 dark:bg-red-900/10 flex items-center justify-center text-red-500 dark:text-red-400 mb-4 ring-8 ring-red-50 dark:ring-red-900/5">
             <span className="material-symbols-outlined text-[40px]">person_off</span>
           </div>
@@ -484,7 +484,7 @@ export default function DashboardPage() {
   if (isPending) {
     return (
       <div className="bg-background-light dark:bg-background-dark min-h-screen flex items-center justify-center p-6 text-center font-sans">
-        <div className="bg-white dark:bg-[#1A202C] p-8 rounded-2xl shadow-xl border border-gray-100 dark:border-gray-800 max-w-sm flex flex-col items-center">
+        <div className="bg-[#0b101b]/95 backdrop-blur-2xl p-8 rounded-3xl shadow-2xl shadow-black/80 border border-white/[0.08] max-w-sm flex flex-col items-center text-white">
           <div className="size-20 rounded-full border-4 border-amber-100 dark:border-amber-900/30 bg-amber-50 dark:bg-amber-900/10 flex items-center justify-center text-amber-500 dark:text-amber-400 mb-4 ring-8 ring-amber-50 dark:ring-amber-900/5">
             <span className="material-symbols-outlined text-[40px] animate-pulse">hourglass_empty</span>
           </div>
@@ -654,7 +654,7 @@ export default function DashboardPage() {
               </div>
 
               {loadingScales ? (
-                <div className="flex justify-center py-16 bg-[#121620] rounded-3xl border border-white/5">
+                <div className="flex justify-center py-16 bg-[#080d16]/90 rounded-3xl border border-white/[0.08] shadow-xl shadow-black/50">
                   <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500"></div>
                 </div>
               ) : !currentFeaturedScale ? (
@@ -1029,7 +1029,7 @@ export default function DashboardPage() {
                       const { dayOfWeek, dateFormatted } = formatBadgeDate(scale.date);
                       return (
                         <Link key={scale.id} href={`/scales/${scale.id}`}>
-                          <div className="bg-[#121620]/60 hover:bg-[#121620] border border-white/5 hover:border-white/10 rounded-2xl p-3 flex items-center justify-between gap-3 transition-colors">
+                          <div className="bg-white/[0.03] hover:bg-white/[0.06] border border-white/[0.06] hover:border-white/[0.12] rounded-2xl p-3 flex items-center justify-between gap-3 transition-colors shadow-sm">
                             <div className="flex items-center gap-3 min-w-0">
                               <span className="text-xs font-bold text-gray-400">{dayOfWeek} {dateFormatted}</span>
                               <span className="text-xs font-medium text-gray-300 truncate">{scale.title}</span>

@@ -162,7 +162,7 @@ export default function ScaleDetailsPage() {
     return (
       <div className="bg-background-light dark:bg-background-dark min-h-screen flex flex-col items-center justify-center p-6 text-center">
         <span className="material-symbols-outlined text-gray-400 text-[64px] mb-4">event_busy</span>
-        <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Escala não encontrada</h2>
+        <h2 className="text-xl font-bold text-white mb-2">Escala não encontrada</h2>
         <Link href="/dashboard" className="text-primary font-bold hover:underline">
           Voltar ao Início
         </Link>
@@ -185,18 +185,18 @@ export default function ScaleDetailsPage() {
 
   return (
     <div className="bg-transparent font-sans flex flex-col items-center lg:items-stretch w-full">
-      <div className="relative w-full max-w-md lg:max-w-none bg-background-light dark:bg-[#121620]/90 backdrop-blur-xl lg:rounded-3xl lg:border lg:border-white/10 flex flex-col h-full min-h-screen lg:min-h-0 shadow-2xl">
-        <header className="sticky top-0 z-10 bg-background-light/95 dark:bg-[#121620]/95 backdrop-blur-md px-4 lg:px-6 py-3.5 flex items-center justify-between border-b border-gray-200 dark:border-white/10 lg:rounded-t-3xl">
+      <div className="relative w-full max-w-md lg:max-w-none bg-[#0b101b]/95 backdrop-blur-2xl lg:rounded-3xl border border-white/[0.08] flex flex-col h-full min-h-screen lg:min-h-0 shadow-2xl shadow-black/80 text-white">
+        <header className="sticky top-0 z-10 bg-[#0b101b]/95 backdrop-blur-md px-4 lg:px-6 py-3.5 flex items-center justify-between border-b border-white/[0.08] lg:rounded-t-3xl">
           <Link href="/dashboard">
-            <button className="flex items-center justify-center p-2 rounded-full hover:bg-gray-200 dark:hover:bg-gray-800 transition-colors text-gray-900 dark:text-white">
+            <button className="flex items-center justify-center p-2 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-colors text-white">
               <span className="material-symbols-outlined">arrow_back_ios_new</span>
             </button>
           </Link>
-          <h1 className="text-lg font-bold text-gray-900 dark:text-white flex-1 text-center">Detalhes da Escala</h1>
+          <h1 className="text-lg font-bold text-white flex-1 text-center">Detalhes da Escala</h1>
           <button
             onClick={() => generateScalePDF(scale)}
             title="Baixar PDF da Escala"
-            className="flex items-center justify-center size-10 rounded-full hover:bg-red-50 dark:hover:bg-red-900/20 text-red-600 transition-colors"
+            className="flex items-center justify-center size-10 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-red-400 transition-colors"
           >
             <span className="material-symbols-outlined">download</span>
           </button>
@@ -245,10 +245,10 @@ export default function ScaleDetailsPage() {
                     <span className="text-[10px] font-black uppercase tracking-wider text-blue-400">
                       Sua Função / Posto nesta Escala
                     </span>
-                    <h4 className="text-base font-bold text-gray-900 dark:text-white mt-0.5 truncate">
+                    <h4 className="text-base font-bold text-white mt-0.5 truncate">
                       {myRole}
                     </h4>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    <p className="text-xs text-gray-400 mt-0.5">
                       Verifique a documentação anexa e os horários acima.
                     </p>
                   </div>
@@ -278,10 +278,10 @@ export default function ScaleDetailsPage() {
                     <span className="material-symbols-outlined text-[24px]">description</span>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-gray-900 dark:text-white truncate">
+                    <p className="text-sm font-bold text-white truncate">
                       {scale.attachedDocument.name || 'Documento Oficial'}
                     </p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-xs text-gray-400">
                       {scale.attachedDocument.size ? `${(scale.attachedDocument.size / 1024).toFixed(1)} KB` : 'Documento'} • Enviado pelo comando
                     </p>
                   </div>
@@ -326,7 +326,7 @@ export default function ScaleDetailsPage() {
             </span>
           </div>
 
-          <section className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
+          <section className="bg-[#080d16]/90 rounded-3xl shadow-xl shadow-black/50 border border-white/[0.08] overflow-hidden">
             <div className="relative w-full h-32 bg-slate-900 dark:bg-black flex items-center justify-center">
               <img
                 alt="Brasão da Banda de Música PMPR"
@@ -342,13 +342,13 @@ export default function ScaleDetailsPage() {
               </div>
             </div>
             <div className="p-4 flex flex-col gap-4">
-              <div className="flex items-center gap-3 border-b border-gray-100 dark:border-gray-800 pb-4">
+              <div className="flex items-center gap-3 border-b border-white/[0.06] pb-4">
                 <div className="bg-primary/10 text-primary rounded-lg p-2.5 flex items-center justify-center">
                   <span className="material-symbols-outlined">calendar_month</span>
                 </div>
                 <div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase">Data do Serviço</p>
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white">
+                  <p className="text-xs text-gray-400 font-medium uppercase">Data do Serviço</p>
+                  <p className="text-sm font-semibold text-white">
                     {fmtDate(scale.date)}
                   </p>
                 </div>
@@ -368,7 +368,7 @@ export default function ScaleDetailsPage() {
                   </div>
 
                   {scale.tripDetails?.destinations && scale.tripDetails.destinations.length > 0 && (
-                    <div className="flex flex-col gap-2 pt-2 border-t border-gray-100 dark:border-gray-800">
+                    <div className="flex flex-col gap-2 pt-2 border-t border-white/[0.06]">
                       <span className="text-xs font-bold text-gray-500 uppercase">Serviço(s) no Destino</span>
                       {scale.tripDetails.destinations.map((dest: any, idx: number) => (
                         <div key={dest.id || idx} className="p-3 bg-indigo-50/60 dark:bg-indigo-950/20 rounded-xl border border-indigo-100 dark:border-indigo-900/40 flex flex-col gap-1">
@@ -390,7 +390,7 @@ export default function ScaleDetailsPage() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 pt-2 border-t border-gray-100 dark:border-gray-800">
+                  <div className="grid grid-cols-1 pt-2 border-t border-white/[0.06]">
                     <div className="flex flex-col gap-1 text-blue-600 dark:text-blue-400">
                       <span className="text-xs opacity-70">Previsão de Retorno a Curitiba</span>
                       <span className="text-sm font-bold">{scale.tripDetails?.returnToCuritiba || scale.returnTime || '--:--'}</span>
@@ -406,12 +406,12 @@ export default function ScaleDetailsPage() {
                     </div>
                   )}
                   <div className="flex flex-col gap-1">
-                    <span className="text-xs text-gray-500 dark:text-gray-400">{isEnsaio ? 'Horário do Ensaio' : 'Início Previsto'}</span>
+                    <span className="text-xs text-gray-400">{isEnsaio ? 'Horário do Ensaio' : 'Início Previsto'}</span>
                     <span className="text-sm font-bold text-primary">{scale.startTime}</span>
                   </div>
                   <div className="flex flex-col gap-1">
-                    <span className="text-xs text-gray-500 dark:text-gray-400">Término Previsto</span>
-                    <span className="text-sm font-medium text-gray-900 dark:text-white">{scale.endTime}</span>
+                    <span className="text-xs text-gray-400">Término Previsto</span>
+                    <span className="text-sm font-medium text-white">{scale.endTime}</span>
                   </div>
                   {!isEnsaio && (
                     <div className="flex flex-col gap-1 text-blue-600 dark:text-blue-400">
@@ -425,16 +425,16 @@ export default function ScaleDetailsPage() {
               <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 flex items-start gap-3 mt-2">
                 <span className="material-symbols-outlined text-gray-400 mt-0.5 text-[20px]">styler</span>
                 <div className="flex-1">
-                  <p className="text-xs text-gray-500 dark:text-gray-400 font-medium uppercase">Uniforme</p>
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white">{scale.uniform}</p>
+                  <p className="text-xs text-gray-400 font-medium uppercase">Uniforme</p>
+                  <p className="text-sm font-semibold text-white">{scale.uniform}</p>
                 </div>
               </div>
 
               <div className="bg-gray-50 dark:bg-gray-800/50 rounded-lg p-3 flex items-start gap-3">
                 <span className="material-symbols-outlined text-gray-400 mt-0.5 text-[20px]">location_on</span>
                 <div className="flex-1">
-                  <p className="text-sm font-semibold text-gray-900 dark:text-white">{scale.location}</p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed mt-0.5">Confirme o endereço oficial com o comando.</p>
+                  <p className="text-sm font-semibold text-white">{scale.location}</p>
+                  <p className="text-xs text-gray-400 leading-relaxed mt-0.5">Confirme o endereço oficial com o comando.</p>
                 </div>
               </div>
             </div>
@@ -520,7 +520,7 @@ export default function ScaleDetailsPage() {
           <section className="flex flex-col gap-3">
             <div className="flex items-center gap-2 px-1">
               <span className="material-symbols-outlined text-[18px] text-gray-500">notes</span>
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider flex-1">Observações / Repertório</h3>
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider flex-1">Observações / Repertório</h3>
               {canEditRepertoire && (
                 <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-full px-2 py-0.5 flex items-center gap-1">
                   <span className="material-symbols-outlined text-[11px]">edit</span>
@@ -537,7 +537,7 @@ export default function ScaleDetailsPage() {
                   onChange={(e) => setRepertoire(e.target.value)}
                   rows={5}
                   placeholder={'Digite as observações da escala, orientações ou repertório (uma música por linha)...'}
-                  className="w-full rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/10 px-4 py-3 text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none resize-none transition-all placeholder:text-gray-400 font-mono leading-relaxed"
+                  className="w-full rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/10 px-4 py-3 text-sm text-white focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none resize-none transition-all placeholder:text-gray-400 font-mono leading-relaxed"
                 />
                 <button
                   onClick={handleSaveRepertoire}
@@ -561,15 +561,15 @@ export default function ScaleDetailsPage() {
               </div>
             ) : (
               /* MODO LEITURA — todos os outros usuários */
-              <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
+              <div className="bg-[#080d16]/90 rounded-3xl shadow-xl shadow-black/50 border border-white/[0.08] overflow-hidden">
                 {repertoireLines.length > 0 ? (
-                  <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                  <div className="divide-y divide-white/[0.06]">
                     {repertoireLines.map((line: string, i: number) => (
-                      <div key={i} className="p-3.5 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                      <div key={i} className="p-3.5 flex items-center gap-3 hover:bg-white/[0.03] transition-colors">
                         <div className="flex-none size-7 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-xs">
                           {String(i + 1).padStart(2, '0')}
                         </div>
-                        <p className="text-sm font-medium text-gray-900 dark:text-white flex-1">{line}</p>
+                        <p className="text-sm font-medium text-white flex-1">{line}</p>
                         <span className="material-symbols-outlined text-gray-400 text-[18px]">notes</span>
                       </div>
                     ))}
@@ -586,23 +586,23 @@ export default function ScaleDetailsPage() {
 
           <section className="flex flex-col gap-3">
             <div className="flex items-center justify-between px-1">
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider">Efetivo Escalado</h3>
+              <h3 className="text-sm font-bold text-white uppercase tracking-wider">Efetivo Escalado</h3>
               <span className="text-xs bg-gray-200 dark:bg-gray-800 text-gray-600 dark:text-gray-300 px-2 py-0.5 rounded-full font-medium">{scale.musicians?.length || 0} Efetivo</span>
             </div>
-            <div className="bg-white dark:bg-gray-900 rounded-xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden">
+            <div className="bg-[#080d16]/90 rounded-3xl shadow-xl shadow-black/50 border border-white/[0.08] overflow-hidden">
               {scale.musicians?.map((person: any, i: number) => (
-                <div key={i} className="group border-b border-gray-100 dark:border-gray-800 last:border-0">
+                <div key={i} className="group border-b border-white/[0.06] last:border-0">
                   <div className="p-4 flex items-start gap-3">
                     <div className="size-10 rounded-full bg-primary/10 flex items-center justify-center text-primary font-black text-sm">
                       {(person.war_name || person.name || '?').charAt(0).toUpperCase()}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex justify-between items-start">
-                        <p className="text-sm font-semibold text-gray-900 dark:text-white truncate">{person.war_name || person.name}</p>
+                        <p className="text-sm font-semibold text-white truncate">{person.war_name || person.name}</p>
                         <span className="text-[10px] font-bold text-gray-500 px-2 py-0.5 rounded ml-2 uppercase tracking-tight">{person.instrument}</span>
                       </div>
                       <div className="flex items-center justify-between gap-2 mt-0.5">
-                        <p className="text-xs text-gray-500 dark:text-gray-400">{person.rank} - PMPR</p>
+                        <p className="text-xs text-gray-400">{person.rank} - PMPR</p>
                         {(person.roleInScale || person.function) && (
                           <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/20 border border-indigo-200 dark:border-indigo-800/40 px-2 py-0.5 rounded-md truncate max-w-[190px]">
                             {person.roleInScale || person.function}

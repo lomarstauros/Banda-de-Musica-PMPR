@@ -12,6 +12,7 @@ import { db } from '@/lib/firebase';
 import { updateUserAuthEmail } from '@/app/actions/auth-actions';
 import { useNotifications } from '@/hooks/use-notifications';
 import { setDoc } from 'firebase/firestore';
+import { AppTutorialModal } from '@/components/ui/app-tutorial-modal';
 
 const formatCPF = (value: string) => {
   const clean = value.replace(/\D/g, '');
@@ -47,6 +48,7 @@ export default function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [showTutorial, setShowTutorial] = useState(false);
   const [isPending, setIsPending] = useState(false);
   const [isInactive, setIsInactive] = useState(false);
   const { user, logout, loading: authLoading } = useFirebase();
@@ -642,6 +644,27 @@ export default function ProfilePage() {
             )}
           </div>
 
+          {/* Guia & Tutorial do Aplicativo */}
+          <div className="bg-white dark:bg-slate-900 rounded-2xl p-5 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-4 mt-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="size-11 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-500 flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-[24px]">school</span>
+              </div>
+              <div className="flex flex-col min-w-0">
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white truncate">Tutorial de Entrada</h4>
+                <p className="text-xs text-slate-500 dark:text-slate-400 truncate">Rever o guia de uso e atalhos do aplicativo</p>
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => setShowTutorial(true)}
+              className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all shadow-md active:scale-95 shrink-0 cursor-pointer flex items-center gap-1.5"
+            >
+              <span>Abrir Guia</span>
+              <span className="material-symbols-outlined text-[16px]">visibility</span>
+            </button>
+          </div>
+
           <div className="p-6 mt-4">
             <button 
               onClick={logout}
@@ -655,6 +678,9 @@ export default function ProfilePage() {
           <div className="h-6"></div>
         </div>
       </div>
+
+      {/* Tutorial Modal */}
+      <AppTutorialModal forceOpen={showTutorial} onClose={() => setShowTutorial(false)} />
     </div>
   );
 }

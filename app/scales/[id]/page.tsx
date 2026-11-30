@@ -516,11 +516,11 @@ export default function ScaleDetailsPage() {
             </section>
           )}
 
-          {/* REPERTÓRIO */}
+          {/* OBSERVAÇÕES E REPERTÓRIO */}
           <section className="flex flex-col gap-3">
             <div className="flex items-center gap-2 px-1">
-              <span className="material-symbols-outlined text-[18px] text-gray-500">queue_music</span>
-              <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider flex-1">Repertório</h3>
+              <span className="material-symbols-outlined text-[18px] text-gray-500">notes</span>
+              <h3 className="text-sm font-bold text-gray-900 dark:text-white uppercase tracking-wider flex-1">Observações / Repertório</h3>
               {canEditRepertoire && (
                 <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 rounded-full px-2 py-0.5 flex items-center gap-1">
                   <span className="material-symbols-outlined text-[11px]">edit</span>
@@ -535,26 +535,26 @@ export default function ScaleDetailsPage() {
                 <textarea
                   value={repertoire}
                   onChange={(e) => setRepertoire(e.target.value)}
-                  rows={6}
-                  placeholder={'Digite o repertório, uma música por linha:\n\n01. Hino Nacional Brasileiro\n02. Dobrado 220\n03. Canção da PMPR'}
+                  rows={5}
+                  placeholder={'Digite as observações da escala, orientações ou repertório (uma música por linha)...'}
                   className="w-full rounded-xl border border-amber-200 dark:border-amber-800/50 bg-amber-50 dark:bg-amber-900/10 px-4 py-3 text-sm text-gray-900 dark:text-white focus:ring-2 focus:ring-amber-400 focus:border-amber-400 outline-none resize-none transition-all placeholder:text-gray-400 font-mono leading-relaxed"
                 />
                 <button
                   onClick={handleSaveRepertoire}
                   disabled={savingRepertoire}
-                  className="flex items-center justify-center gap-2 h-11 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-lg shadow-amber-200 dark:shadow-amber-900/30 transition-all active:scale-[0.98] disabled:opacity-60"
+                  className="flex items-center justify-center gap-2 h-11 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-lg shadow-amber-200 dark:shadow-amber-900/30 transition-all active:scale-[0.98] disabled:opacity-60 cursor-pointer"
                 >
                   {savingRepertoire ? (
                     <span className="material-symbols-outlined animate-spin text-[20px]">progress_activity</span>
                   ) : repertoireSaved ? (
                     <>
                       <span className="material-symbols-outlined text-[18px]">check_circle</span>
-                      Repertório Salvo!
+                      Observações Salvas!
                     </>
                   ) : (
                     <>
                       <span className="material-symbols-outlined text-[18px]">save</span>
-                      Salvar Repertório
+                      Salvar Observações
                     </>
                   )}
                 </button>
@@ -565,19 +565,19 @@ export default function ScaleDetailsPage() {
                 {repertoireLines.length > 0 ? (
                   <div className="divide-y divide-gray-100 dark:divide-gray-800">
                     {repertoireLines.map((line: string, i: number) => (
-                      <div key={i} className="p-3 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
-                        <div className="flex-none size-8 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold text-xs">
+                      <div key={i} className="p-3.5 flex items-center gap-3 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
+                        <div className="flex-none size-7 rounded-full bg-blue-500/10 text-blue-500 flex items-center justify-center font-bold text-xs">
                           {String(i + 1).padStart(2, '0')}
                         </div>
                         <p className="text-sm font-medium text-gray-900 dark:text-white flex-1">{line}</p>
-                        <span className="material-symbols-outlined text-gray-400 text-[20px]">music_note</span>
+                        <span className="material-symbols-outlined text-gray-400 text-[18px]">notes</span>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <div className="p-6 text-center flex flex-col items-center gap-2">
-                    <span className="material-symbols-outlined text-gray-300 dark:text-gray-600 text-[40px]">queue_music</span>
-                    <p className="text-sm text-gray-400 dark:text-gray-500">Repertório ainda não definido pelo Chefe do Serviço.</p>
+                    <span className="material-symbols-outlined text-gray-300 dark:text-gray-600 text-[40px]">notes</span>
+                    <p className="text-sm text-gray-400 dark:text-gray-500">Nenhuma observação ou repertório inserido pelo Chefe do Serviço.</p>
                   </div>
                 )}
               </div>

@@ -13,6 +13,7 @@ import { fmtDate, normalizeDateToYMD, getTodayYMD } from '@/lib/format-date';
 import { getCurrentMilitaryStatus } from '@/lib/military-status';
 import { getFormatColors } from '@/lib/scale-formats';
 import { canAccessReports } from '@/lib/permissions';
+import { AppTutorialModal } from '@/components/ui/app-tutorial-modal';
 
 export default function DashboardPage() {
   const { user, profile: authProfile, unreadNotificationsCount, loading: authLoading } = useFirebase();
@@ -49,6 +50,7 @@ export default function DashboardPage() {
   // Estados da interface desktop estilo Átrio
   const [activeScaleIndex, setActiveScaleIndex] = useState(0);
   const [listFilter, setListFilter] = useState<'todas' | 'pendentes'>('todas');
+  const [showTutorial, setShowTutorial] = useState(false);
 
   // Gestos de Touch / Swipe horizontal no celular
   const [touchStartX, setTouchStartX] = useState<number | null>(null);
@@ -519,7 +521,15 @@ export default function DashboardPage() {
             </div>
 
             {/* Profile & Notifications right pill */}
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2.5">
+              <button 
+                onClick={() => setShowTutorial(true)}
+                className="relative flex size-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-blue-500/40 transition-all shadow-md cursor-pointer group"
+                title="Tutorial do Aplicativo (Guia Rápido)"
+              >
+                <span className="material-symbols-outlined text-[20px] text-blue-400 group-hover:scale-110 transition-transform">help_outline</span>
+              </button>
+
               <Link 
                 href="/notifications" 
                 className="relative flex size-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-blue-500/40 transition-all shadow-md"
@@ -1039,6 +1049,9 @@ export default function DashboardPage() {
 
           <div className="h-6"></div>
         </main>
+
+      {/* Tutorial de Entrada Interativo */}
+      <AppTutorialModal forceOpen={showTutorial} onClose={() => setShowTutorial(false)} />
     </div>
   );
 }

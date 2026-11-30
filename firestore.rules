@@ -29,6 +29,13 @@ service cloud.firestore {
       );
     }
 
+    function isScaleChief(scaleData) {
+      return isAuthenticated() && (
+        (scaleData.serviceChief is string && scaleData.serviceChief == request.auth.uid) ||
+        (scaleData.serviceChief is map && scaleData.serviceChief.id == request.auth.uid)
+      );
+    }
+
     // ===============================================================
     // Collection Rules
     // ===============================================================
@@ -52,7 +59,11 @@ service cloud.firestore {
     // Scales (Escalas de serviço)
     match /scales/{scaleId} {
       allow read: if isAuthenticated();
-      allow write: if isManager();
+      allow create, delete: if isManager();
+      allow update: if isManager() || (
+        isScaleChief(resource.data) &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['repertoire', 'repertoireUpdatedAt'])
+      );
     }
 
     // Notices (Mural de avisos)

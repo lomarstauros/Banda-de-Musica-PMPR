@@ -425,10 +425,21 @@ export default function AdminNewScalePage() {
         try {
           const profileSnap = await getDoc(doc(db, 'profiles', currentUser.uid));
           if (profileSnap.exists()) {
-            setUserRole(profileSnap.data().role || 'musician');
+            const role = (profileSnap.data().role || 'musician').toLowerCase();
+            const isAuthorized = role === 'admin' || role === 'master' || role === 'manager' || currentUser.email === 'heliomardejesus87@gmail.com';
+            if (!isAuthorized) {
+              router.replace('/dashboard');
+              return;
+            }
+            setUserRole(role);
+          } else {
+            router.replace('/dashboard');
+            return;
           }
         } catch (err) {
           console.error("Erro ao verificar permissões:", err);
+          router.replace('/dashboard');
+          return;
         }
       } else {
         router.push('/login');
@@ -1702,10 +1713,10 @@ export default function AdminNewScalePage() {
                 )}
 
                 <label className="flex flex-col gap-1.5">
-                  <span className="text-xs font-bold text-gray-500 uppercase">Repertório</span>
+                  <span className="text-xs font-bold text-gray-500 uppercase">Observações:</span>
                   <textarea 
                     value={service.repertoire} onChange={e => updateExtraService(service.id, 'repertoire', e.target.value)}
-                    className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm outline-none resize-none font-mono" rows={3} placeholder={'01. Hino Nacional\n02. Dobrado'}
+                    className="w-full rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800 px-3 py-2 text-sm outline-none resize-none font-mono" rows={3} placeholder={'Observações da escala, repertório ou orientações...'}
                   />
                 </label>
 

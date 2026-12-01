@@ -669,7 +669,7 @@ export default function DashboardPage() {
                   <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-blue-500"></div>
                 </div>
               ) : !currentFeaturedScale ? (
-                <div className="relative overflow-hidden bg-gradient-to-br from-[#121824] via-[#101520] to-[#0d111a] rounded-3xl p-6 sm:p-10 flex flex-col items-center justify-center text-center gap-5 border border-white/10 shadow-2xl">
+                <div id="tour-featured-scale" className="relative overflow-hidden bg-gradient-to-br from-[#121824] via-[#101520] to-[#0d111a] rounded-3xl p-6 sm:p-10 flex flex-col items-center justify-center text-center gap-5 border border-white/10 shadow-2xl">
                   {/* Fundo decorativo sutil */}
                   <div className="absolute -right-8 -bottom-8 opacity-[0.03] pointer-events-none">
                     <span className="material-symbols-outlined text-[200px] text-blue-400">event_note</span>
@@ -708,7 +708,7 @@ export default function DashboardPage() {
                 </div>
               ) : currentFeaturedScale.classification === 'folga' ? (
                 /* Card de Folga */
-                <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 shadow-xl border border-white/10 p-8 flex flex-col items-center justify-center text-center">
+                <div id="tour-featured-scale" className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-600 to-teal-700 shadow-xl border border-white/10 p-8 flex flex-col items-center justify-center text-center">
                   <div className="absolute -right-6 -top-6 opacity-15 pointer-events-none">
                     <span className="material-symbols-outlined text-[160px] text-white">weekend</span>
                   </div>

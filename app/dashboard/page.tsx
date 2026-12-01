@@ -65,6 +65,16 @@ export default function DashboardPage() {
     return () => clearInterval(timer);
   }, []);
 
+  // Verifica se o usuário solicitou o tutorial via URL (ex: vindo do Perfil)
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('tutorial') === 'true') {
+        setShowTutorial(true);
+      }
+    }
+  }, []);
+
   /**
    * Verifica se uma escala já passou do seu horário de início.
    * Se a escala já passou do horário de início hoje (ou de datas anteriores),
@@ -523,6 +533,7 @@ export default function DashboardPage() {
             {/* Profile & Notifications right pill */}
             <div className="flex items-center gap-2.5">
               <button 
+                id="tour-help-button"
                 onClick={() => setShowTutorial(true)}
                 className="relative flex size-10 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-slate-300 hover:text-white hover:bg-white/[0.08] hover:border-blue-500/40 transition-all shadow-md cursor-pointer group"
                 title="Tutorial do Aplicativo (Guia Rápido)"
@@ -719,6 +730,7 @@ export default function DashboardPage() {
 
                   return (
                     <div 
+                      id="tour-featured-scale"
                       onTouchStart={handleTouchStart}
                       onTouchEnd={handleTouchEnd}
                       className={`relative rounded-3xl bg-[#0b101b]/95 p-5 sm:p-7 shadow-2xl flex flex-col gap-5 sm:gap-6 backdrop-blur-2xl touch-pan-y overflow-hidden select-none transition-all ${
@@ -851,7 +863,7 @@ export default function DashboardPage() {
                     </div>
 
                     {/* Botões de Ação com Estilo Clean Moderno */}
-                    <div className="flex items-center gap-2 w-full sm:w-auto">
+                    <div id="tour-scale-actions" className="flex items-center gap-2 w-full sm:w-auto">
                       <button 
                         onClick={(e) => {
                           e.preventDefault();
@@ -905,7 +917,7 @@ export default function DashboardPage() {
             </div>
 
             {/* COLUMN 2 (Right 5 Cols): Upcoming Scales Cards (Átrio style) */}
-            <div className="lg:col-span-5 flex flex-col gap-4">
+            <div id="tour-upcoming-scales" className="lg:col-span-5 flex flex-col gap-4">
               
               {/* Header with Filter Pills */}
               <div className="flex items-center justify-between px-1">

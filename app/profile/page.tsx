@@ -657,10 +657,10 @@ export default function ProfilePage() {
             </div>
             <button
               type="button"
-              onClick={() => setShowTutorial(true)}
+              onClick={() => router.push('/dashboard?tutorial=true')}
               className="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition-all shadow-md active:scale-95 shrink-0 cursor-pointer flex items-center gap-1.5"
             >
-              <span>Abrir Guia</span>
+              <span>Abrir na Tela Inicial</span>
               <span className="material-symbols-outlined text-[16px]">visibility</span>
             </button>
           </div>

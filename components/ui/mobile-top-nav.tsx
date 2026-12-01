@@ -154,18 +154,26 @@ export function MobileTopNav() {
 
       {/* Linha de Micro-Cards de Navegação (Design Moderno Dark Clean) */}
       <div className="w-full overflow-x-auto no-scrollbar py-2.5 px-3 flex items-center gap-2.5 shrink-0 bg-[#070b12]/60">
-        {navItems.map((item) => (
-          <Link
-            key={item.label}
-            href={item.href}
-            onClick={(e) => {
-              if (item.href === '/dashboard' && pathname === '/dashboard') {
-                e.preventDefault();
-                window.location.href = '/dashboard';
-              }
-            }}
-            className="flex flex-col items-center gap-1.5 group shrink-0 min-w-[56px]"
-          >
+        {navItems.map((item) => {
+          const mobileTourId = item.href === '/admin/scales' ? 'tour-nav-scales-mobile'
+            : item.href === '/notices' ? 'tour-nav-notices-mobile'
+            : item.href === '/profile' ? 'tour-nav-profile-mobile'
+            : item.href === '/admin/scales/new' ? 'tour-nav-manager-mobile'
+            : undefined;
+
+          return (
+            <Link
+              key={item.label}
+              href={item.href}
+              id={mobileTourId}
+              onClick={(e) => {
+                if (item.href === '/dashboard' && pathname === '/dashboard') {
+                  e.preventDefault();
+                  window.location.href = '/dashboard';
+                }
+              }}
+              className="flex flex-col items-center gap-1.5 group shrink-0 min-w-[56px]"
+            >
             {/* Micro-Card Emoldurando o Ícone no Mobile */}
             <div
               className={`relative size-11 rounded-2xl flex items-center justify-center transition-all ${
@@ -193,7 +201,8 @@ export function MobileTopNav() {
               {item.label}
             </span>
           </Link>
-        ))}
+        );
+      })}
       </div>
     </nav>
   );

@@ -123,10 +123,17 @@ export function DesktopSidebar() {
         <nav className="flex flex-col gap-1 flex-1 overflow-y-auto no-scrollbar pr-0.5">
           {navItems.map((item) => {
             const isActive = item.active;
+            const tourId = item.href === '/admin/scales' ? 'tour-nav-scales'
+              : item.href === '/notices' ? 'tour-nav-notices'
+              : item.href === '/profile' ? 'tour-nav-profile'
+              : item.href === '/admin/scales/new' ? 'tour-nav-manager'
+              : undefined;
+
             return (
               <Link
                 key={item.href}
                 href={item.href}
+                id={tourId}
                 onClick={(e) => {
                   if (item.href === '/dashboard' && pathname === '/dashboard') {
                     e.preventDefault();

@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { DesktopSidebar } from '@/components/ui/desktop-sidebar';
 import { MobileTopNav } from '@/components/ui/mobile-top-nav';
 import { ReturnsAlertModal } from '@/components/ui/returns-alert-modal';
+import { AppSplashScreen } from '@/components/ui/app-splash-screen';
 
 interface AppShellProps {
   children: React.ReactNode;
@@ -22,11 +23,19 @@ export function AppShell({ children }: AppShellProps) {
     pathname === '/';
 
   if (isExcluded) {
-    return <div className="flex-1 flex flex-col relative w-full">{children}</div>;
+    return (
+      <div className="flex-1 flex flex-col relative w-full">
+        <AppSplashScreen />
+        {children}
+      </div>
+    );
   }
 
   return (
     <div className="flex-1 w-full max-w-[1536px] mx-auto px-0 lg:px-6 py-0 lg:py-6 flex gap-6 lg:gap-8 items-start min-h-[calc(100vh-3.5rem)]">
+      {/* Tela de Abertura (Splash Screen de Boas-vindas com Brasão da Banda) */}
+      <AppSplashScreen />
+
       {/* Barra lateral fixa no desktop */}
       <DesktopSidebar />
 

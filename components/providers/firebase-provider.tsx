@@ -174,6 +174,7 @@ export default function FirebaseProvider({ children }: { children: React.ReactNo
       setUserRole('user');
       try {
         localStorage.removeItem(CACHE_PROFILE_KEY);
+        sessionStorage.removeItem('pmpr_splash_shown');
       } catch {}
       router.push('/login');
     } catch (error) {

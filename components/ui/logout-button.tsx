@@ -13,6 +13,9 @@ export function LogoutButton() {
     setIsLoggingOut(true);
     try {
       await signOut(auth);
+      try {
+        sessionStorage.removeItem('pmpr_splash_shown');
+      } catch {}
       router.push('/login');
     } catch (error) {
       console.error('Error signing out: ', error);

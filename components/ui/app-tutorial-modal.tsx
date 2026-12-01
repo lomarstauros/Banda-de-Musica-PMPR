@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { useFirebase } from '@/components/providers/firebase-provider';
+import { SPLASH_DONE_EVENT, SPLASH_SESSION_KEY } from '@/components/ui/app-splash-screen';
 
 interface AppTutorialModalProps {
   forceOpen?: boolean;
@@ -140,14 +141,36 @@ export function AppTutorialModal({ forceOpen = false, onClose }: AppTutorialModa
     if (!user) return;
 
     const seen = localStorage.getItem(storageKey);
-    if (!seen) {
-      const timer = setTimeout(() => {
+    if (seen) return;
+
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    const openTour = () => {
+      timer = setTimeout(() => {
         refreshVisibleSteps();
         setCurrentStep(0);
         setIsOpen(true);
-      }, 900);
-      return () => clearTimeout(timer);
+      }, 650);
+    };
+
+    // Aguarda a tela de abertura (2s) concluir antes de iniciar o tour na tela inicial
+    let splashDone = true;
+    try {
+      splashDone = sessionStorage.getItem(SPLASH_SESSION_KEY) === '1';
+    } catch {}
+
+    if (splashDone) {
+      openTour();
+      return () => {
+        if (timer) clearTimeout(timer);
+      };
     }
+
+    const handleSplashDone = () => openTour();
+    window.addEventListener(SPLASH_DONE_EVENT, handleSplashDone, { once: true });
+    return () => {
+      window.removeEventListener(SPLASH_DONE_EVENT, handleSplashDone);
+      if (timer) clearTimeout(timer);
+    };
   }, [user, forceOpen, storageKey, refreshVisibleSteps]);
 
   const activeStep = visibleSteps[currentStep] || visibleSteps[0];

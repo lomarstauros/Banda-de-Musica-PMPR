@@ -1429,15 +1429,15 @@ export default function AdminNewScalePage() {
                           </span>
                         ))}
                       </div>
-                      <div className="bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 max-h-[160px] overflow-y-auto no-scrollbar py-1">
+                      <div className="bg-[#070b12]/90 rounded-2xl border border-white/[0.08] max-h-[160px] overflow-y-auto no-scrollbar py-1 divide-y divide-white/[0.04]">
                         {musicians.map(m => {
                           const available = isMusicianAvailable(m, sharedDate);
                           const checked = expediente[group].includes(m.id);
                           return (
-                            <label key={m.id} className={`flex items-center gap-3 px-3 py-1.5 transition-colors ${!available ? 'opacity-50 cursor-not-allowed bg-gray-100/50 dark:bg-gray-800/30' : checked ? 'bg-primary/5 cursor-pointer' : 'cursor-pointer'}`}>
-                              <input type="checkbox" checked={checked} disabled={!available} onChange={() => toggleMulti(group, m.id)} className="size-3.5 rounded border-gray-300 text-primary disabled:opacity-50" />
+                            <label key={m.id} className={`flex items-center gap-3 px-3 py-2 transition-colors ${!available ? 'opacity-50 cursor-not-allowed bg-white/[0.02]' : checked ? 'bg-blue-600/20 cursor-pointer' : 'hover:bg-white/[0.04] cursor-pointer'}`}>
+                              <input type="checkbox" checked={checked} disabled={!available} onChange={() => toggleMulti(group, m.id)} className="size-3.5 rounded border-white/20 bg-white/10 text-blue-500 disabled:opacity-50" />
                               <div className="flex items-center gap-2 flex-wrap flex-1 min-w-0">
-                                <span className={`text-xs font-medium leading-tight ${!available ? 'text-gray-400' : 'dark:text-white'}`}>{getMusicianLabel(m.id)}</span>
+                                <span className={`text-xs font-medium leading-tight ${!available ? 'text-slate-500' : 'text-white'}`}>{getMusicianLabel(m.id)}</span>
                                 {!available && (
                                   <MilitaryStatusBadge status={m.militaryStatus || 'Afastado'} size="xs" />
                                 )}
@@ -1735,11 +1735,11 @@ export default function AdminNewScalePage() {
                   <select 
                     value={service.serviceChief} 
                     onChange={e => updateExtraService(service.id, 'serviceChief', e.target.value)}
-                    className="w-full rounded-xl border border-amber-200 dark:border-amber-900/30 bg-amber-50/30 dark:bg-amber-900/5 text-white px-3 py-2.5 text-sm outline-none"
+                    className="w-full rounded-xl border border-amber-500/30 bg-amber-500/10 text-white px-3 py-2.5 text-sm outline-none focus:border-amber-400"
                   >
-                    <option className="text-gray-900 bg-white dark:bg-gray-800 dark:text-white" value="">— Selecione o Chefe —</option>
+                    <option className="bg-[#0b101b] text-white" value="">— Selecione o Chefe —</option>
                     {musicians.filter(m => isMusicianAvailable(m, sharedDate)).map(m => (
-                      <option className="text-gray-900 bg-white dark:bg-gray-800 dark:text-white" key={m.id} value={m.id}>{getMusicianLabel(m.id)}</option>
+                      <option className="bg-[#0b101b] text-white" key={m.id} value={m.id}>{getMusicianLabel(m.id)}</option>
                     ))}
                   </select>
                 </label>
@@ -1747,35 +1747,35 @@ export default function AdminNewScalePage() {
                 {/* Musicians Selection */}
                 <div className="flex flex-col gap-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-primary uppercase">Efetivo Escalado ({service.selectedMusicians.length})</span>
-                    <button type="button" onClick={() => updateExtraService(service.id, 'selectedMusicians', [])} className="text-[10px] font-bold text-gray-400 hover:text-red-500 uppercase">Limpar</button>
+                    <span className="text-xs font-bold text-blue-400 uppercase">Efetivo Escalado ({service.selectedMusicians.length})</span>
+                    <button type="button" onClick={() => updateExtraService(service.id, 'selectedMusicians', [])} className="text-[10px] font-bold text-slate-400 hover:text-red-400 uppercase cursor-pointer">Limpar</button>
                   </div>
                   
                   {recentScales.length > 0 && (
                     <div className="flex gap-2 overflow-x-auto no-scrollbar py-1">
                       {recentScales.map(rs => (
-                        <button key={rs.id} type="button" onClick={() => applySuggestion(service.id, rs.musicians)} className="flex-none bg-gray-50 dark:bg-gray-800 px-3 py-1.5 rounded-lg border border-gray-100 dark:border-gray-700 text-[10px] font-bold dark:text-gray-300">
+                        <button key={rs.id} type="button" onClick={() => applySuggestion(service.id, rs.musicians)} className="flex-none bg-white/[0.04] hover:bg-white/[0.08] px-3 py-1.5 rounded-xl border border-white/[0.08] text-[10px] font-bold text-slate-200 transition-colors cursor-pointer">
                           {rs.title}
                         </button>
                       ))}
                     </div>
                   )}
 
-                  <div className="bg-gray-50 dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 max-h-[220px] overflow-y-auto no-scrollbar divide-y divide-gray-100 dark:divide-gray-700">
+                  <div className="bg-[#070b12]/90 rounded-2xl border border-white/[0.08] max-h-[240px] overflow-y-auto no-scrollbar divide-y divide-white/[0.06]">
                     {musicians.filter(m => m.id !== service.serviceChief).map(m => {
                       const available = isMusicianAvailable(m, sharedDate);
                       const checked = service.selectedMusicians.includes(m.id);
                       return (
-                        <label key={m.id} className={`flex items-center gap-3 px-3 py-2.5 transition-colors ${!available ? 'opacity-50 cursor-not-allowed bg-gray-100/50 dark:bg-gray-800/30' : checked ? 'bg-primary/5 cursor-pointer' : 'cursor-pointer'}`}>
-                          <input type="checkbox" checked={checked} disabled={!available} onChange={() => handleMusicianToggle(service.id, m.id)} className="size-4 rounded border-gray-300 text-primary disabled:opacity-50" />
+                        <label key={m.id} className={`flex items-center gap-3 px-3.5 py-2.5 transition-colors ${!available ? 'opacity-50 cursor-not-allowed bg-white/[0.02]' : checked ? 'bg-blue-600/20 cursor-pointer' : 'hover:bg-white/[0.04] cursor-pointer'}`}>
+                          <input type="checkbox" checked={checked} disabled={!available} onChange={() => handleMusicianToggle(service.id, m.id)} className="size-4 rounded border-white/25 bg-white/10 text-blue-500 focus:ring-blue-500 disabled:opacity-50 cursor-pointer" />
                           <div className="flex flex-col flex-1 min-w-0">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className={`text-xs font-bold leading-tight ${!available ? 'text-gray-400' : 'dark:text-white'}`}>{getMusicianLabel(m.id)}</span>
+                              <span className={`text-xs font-bold leading-tight ${!available ? 'text-slate-500' : 'text-white'}`}>{getMusicianLabel(m.id)}</span>
                               {!available && (
                                 <MilitaryStatusBadge status={m.militaryStatus || 'Afastado'} size="xs" />
                               )}
                             </div>
-                            <span className="text-[8px] text-gray-400 uppercase leading-none mt-0.5">{m.instrument}</span>
+                            <span className="text-[9px] text-slate-400 uppercase leading-none mt-1 font-semibold">{m.instrument}</span>
                           </div>
                         </label>
                       );

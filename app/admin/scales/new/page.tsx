@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { motion } from 'motion/react';
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { collection, addDoc, serverTimestamp, query, orderBy, limit, getDocs, writeBatch, doc, getDoc, where, deleteDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, query, orderBy, limit, getDocs, writeBatch, doc, getDoc, where, deleteDoc, updateDoc } from 'firebase/firestore';
 import { onAuthStateChanged } from 'firebase/auth';
 import { db, auth } from '@/lib/firebase';
 import { isMusicianAvailable } from '@/lib/military-status';
@@ -965,12 +965,18 @@ export default function AdminNewScalePage() {
         }).catch(e => console.warn("Push error", e));
       }
 
-      // Se esta escala foi gerada a partir de uma previsão de serviço, remove a previsão convertida
+      // Se esta escala foi gerada a partir de uma previsão de serviço, preserva a previsão marcando-a como "Escala Efetivada"
       if (originForecast?.id) {
         try {
-          await deleteDoc(doc(db, 'scales', originForecast.id));
-        } catch (delErr) {
-          console.error("Erro ao remover previsão convertida:", delErr);
+          await updateDoc(doc(db, 'scales', originForecast.id), {
+            forecastStatus: 'efetivada',
+            status: 'forecast_efetivada',
+            convertedScaleId: primaryScaleId || null,
+            convertedAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        } catch (updErr) {
+          console.error("Erro ao marcar previsão como efetivada:", updErr);
         }
       }
 
@@ -1171,7 +1177,7 @@ export default function AdminNewScalePage() {
                     )}
                   </p>
                   <p className="text-xs text-amber-700 dark:text-amber-400 mt-0.5">
-                    Os dados foram pré-preenchidos. Ao publicar a escala, a marcação de previsão será automaticamente convertida na escala definitiva.
+                    Os dados foram pré-preenchidos. Ao publicar a escala, a previsão permanecerá na lista marcada como <strong>Escala Efetivada</strong>.
                   </p>
                 </div>
               </div>

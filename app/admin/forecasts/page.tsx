@@ -201,9 +201,8 @@ export default function AdminForecastsPage() {
       const selectedFormat = format === 'Outros' ? customFormat : format;
       const selectedUniform = uniform === 'Outros' ? customUniform : uniform;
 
-      const payload = {
+      const payload: Record<string, any> = {
         isForecast: true,
-        status: 'forecast',
         date,
         title: title.trim(),
         protocolNumber: protocolNumber.trim(),
@@ -215,7 +214,6 @@ export default function AdminForecastsPage() {
         endTime,
         departureTime,
         notes: notes.trim(),
-        musicians: [], // Previsão inicial não tem lista individual de músicos fechada
         updatedAt: serverTimestamp(),
       };
 
@@ -225,6 +223,9 @@ export default function AdminForecastsPage() {
       } else {
         await addDoc(collection(db, 'scales'), {
           ...payload,
+          status: 'forecast',
+          forecastStatus: 'prevista',
+          musicians: [], // Previsão inicial não tem lista individual de músicos fechada
           createdAt: serverTimestamp(),
           createdBy: user?.uid || null,
         });
@@ -240,8 +241,38 @@ export default function AdminForecastsPage() {
     }
   };
 
+  const getForecastStatus = (f: any): 'efetivada' | 'cancelada' | 'prevista' => {
+    const raw = (f?.forecastStatus || f?.status || '').toLowerCase();
+    if (raw === 'efetivada' || raw === 'forecast_efetivada') return 'efetivada';
+    if (raw === 'cancelada' || raw === 'forecast_cancelada') return 'cancelada';
+    return 'prevista';
+  };
+
+  const handleSetForecastStatus = async (
+    id: string,
+    newStatus: 'prevista' | 'efetivada' | 'cancelada',
+    itemTitle: string
+  ) => {
+    const labels = {
+      prevista: 'Previsão de Serviço (Em Planejamento)',
+      efetivada: 'Escala Efetivada',
+      cancelada: 'Escala Cancelada',
+    };
+    if (!confirm(`Alterar situação de "${itemTitle}" para "${labels[newStatus]}"?`)) return;
+    try {
+      await updateDoc(doc(db, 'scales', id), {
+        forecastStatus: newStatus,
+        status: newStatus === 'prevista' ? 'forecast' : `forecast_${newStatus}`,
+        updatedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      console.error('Erro ao atualizar situação da previsão:', err);
+      alert('Erro ao atualizar a situação da previsão.');
+    }
+  };
+
   const handleDelete = async (id: string, itemTitle: string) => {
-    if (!confirm(`Deseja realmente excluir a previsão "${itemTitle}"?`)) return;
+    if (!confirm(`Deseja excluir DEFINITIVAMENTE "${itemTitle}" do banco de dados?\n\nDica: Se quiser manter o registro no histórico e no PDF anual como cancelada, clique em Cancelar em vez de Excluir.`)) return;
     try {
       await deleteDoc(doc(db, 'scales', id));
     } catch (err) {
@@ -254,13 +285,13 @@ export default function AdminForecastsPage() {
   const isManager = userRole === 'admin' || userRole === 'master' || userRole === 'manager' || userRole === 'sargenteante' || user?.email === 'heliomardejesus87@gmail.com';
 
   const todayStr = getTodayYMD();
+  const currentYear = new Date().getFullYear();
   const futureForecasts = forecasts.filter(f => normalizeDateToYMD(f.date) >= todayStr);
   const pastForecasts = forecasts.filter(f => normalizeDateToYMD(f.date) < todayStr).reverse();
   const displayedForecasts = filterTab === 'future' ? futureForecasts : pastForecasts;
 
   const handleGeneratePDF = async (action: 'download' | 'view') => {
-    const targetForecasts = displayedForecasts.length > 0 ? displayedForecasts : futureForecasts;
-    if (targetForecasts.length === 0) {
+    if (forecasts.length === 0) {
       alert('Não há previsões de serviços cadastradas para gerar o PDF.');
       return;
     }
@@ -268,7 +299,7 @@ export default function AdminForecastsPage() {
     try {
       const signerName = profile ? `${profile.rank || ''} ${profile.war_name || profile.name || ''}`.trim() : 'Comando da Banda de Música';
       const signerRole = 'Sargenteação / Maestro Chefe da Banda de Música da PMPR';
-      await generateForecastsPDF(targetForecasts, { action, signerName, signerRole });
+      await generateForecastsPDF(forecasts, { action, signerName, signerRole, year: currentYear });
     } finally {
       setPdfGenerating(false);
     }
@@ -676,7 +707,7 @@ export default function AdminForecastsPage() {
                   </span>
                 </h4>
                 <p className="text-xs text-gray-500 dark:text-gray-400">
-                  Gere o PDF em tabela com o quadro de previsões ou envie comunicados por WhatsApp e pelo Mural do App.
+                  Gere o PDF anual ({currentYear}) separado por mês com todas as previsões e situações (Efetivada / Cancelada), ou envie avisos.
                 </p>
               </div>
             </div>
@@ -685,20 +716,20 @@ export default function AdminForecastsPage() {
               {/* Botão Baixar PDF */}
               <button
                 onClick={() => handleGeneratePDF('download')}
-                disabled={pdfGenerating || displayedForecasts.length === 0}
+                disabled={pdfGenerating || forecasts.length === 0}
                 className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-md shadow-red-600/20 transition-all active:scale-95 disabled:opacity-50"
                 title="Baixar PDF com as previsões em tabela com data, título, horário, formação e protocolo"
               >
                 <span className="material-symbols-outlined text-[18px]">
                   {pdfGenerating ? 'progress_activity' : 'picture_as_pdf'}
                 </span>
-                <span>Baixar PDF</span>
+                <span>Baixar PDF {currentYear}</span>
               </button>
 
               {/* Botão Visualizar PDF */}
               <button
                 onClick={() => handleGeneratePDF('view')}
-                disabled={pdfGenerating || displayedForecasts.length === 0}
+                disabled={pdfGenerating || forecasts.length === 0}
                 className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-gray-100 hover:bg-gray-200 dark:bg-gray-800 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-200 text-xs font-bold transition-all active:scale-95 disabled:opacity-50"
                 title="Visualizar PDF em nova aba"
               >
@@ -771,34 +802,63 @@ export default function AdminForecastsPage() {
               </div>
             ) : (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {displayedForecasts.map((f) => (
+                {displayedForecasts.map((f) => {
+                  const fStatus = getForecastStatus(f);
+                  const isEfetivada = fStatus === 'efetivada';
+                  const isCancelada = fStatus === 'cancelada';
+
+                  return (
                   <motion.div
                     key={f.id}
                     initial={{ opacity: 0, y: 8 }}
                     animate={{ opacity: 1, y: 0 }}
-                    className="bg-white dark:bg-gray-900 rounded-3xl border-2 border-amber-400/40 dark:border-amber-500/30 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 relative overflow-hidden"
+                    className={`bg-white dark:bg-gray-900 rounded-3xl border-2 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4 relative overflow-hidden ${
+                      isEfetivada
+                        ? 'border-emerald-500/40 dark:border-emerald-500/35'
+                        : isCancelada
+                        ? 'border-red-500/40 dark:border-red-500/35 opacity-85'
+                        : 'border-amber-400/40 dark:border-amber-500/30'
+                    }`}
                   >
                     <div className="flex flex-col gap-3">
                       
                       {/* Top Header do Card */}
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500 text-white shadow-sm whitespace-nowrap shrink-0">
-                          <span className="material-symbols-outlined text-[13px]">calendar_clock</span>
-                          Previsão de Serviço
-                        </span>
+                      <div className="flex items-center justify-between gap-2 flex-wrap">
+                        {isEfetivada ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white shadow-sm whitespace-nowrap shrink-0">
+                            <span className="material-symbols-outlined text-[13px]">check_circle</span>
+                            Escala Efetivada
+                          </span>
+                        ) : isCancelada ? (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-600 text-white shadow-sm whitespace-nowrap shrink-0">
+                            <span className="material-symbols-outlined text-[13px]">cancel</span>
+                            Escala Cancelada
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500 text-white shadow-sm whitespace-nowrap shrink-0">
+                            <span className="material-symbols-outlined text-[13px]">calendar_clock</span>
+                            Previsão de Serviço
+                          </span>
+                        )}
 
-                        <span className="text-xs font-bold text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 px-2.5 py-1 rounded-full border border-amber-200 dark:border-amber-800/40">
+                        <span className={`text-xs font-bold px-2.5 py-1 rounded-full border ${
+                          isEfetivada
+                            ? 'text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800/40'
+                            : isCancelada
+                            ? 'text-red-700 dark:text-red-400 bg-red-50 dark:bg-red-900/20 border-red-200 dark:border-red-800/40'
+                            : 'text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-900/20 border-amber-200 dark:border-amber-800/40'
+                        }`}>
                           {fmtDate(f.date)}
                         </span>
                       </div>
 
                       {/* Título & Formação */}
                       <div>
-                        <h4 className="text-base font-bold text-gray-900 dark:text-white leading-snug">
+                        <h4 className={`text-base font-bold leading-snug ${isCancelada ? 'text-gray-500 dark:text-gray-400 line-through' : 'text-gray-900 dark:text-white'}`}>
                           {f.title}
                         </h4>
                         {f.musicalFormation && (
-                          <div className="flex items-center gap-1.5 mt-1.5">
+                          <div className="flex items-center gap-1.5 mt-1.5 flex-wrap">
                             <span className="material-symbols-outlined text-amber-500 text-[16px]">music_note</span>
                             <span className="text-xs font-bold text-primary dark:text-blue-400 bg-primary/10 px-2.5 py-0.5 rounded-lg">
                               {f.musicalFormation}
@@ -856,7 +916,7 @@ export default function AdminForecastsPage() {
 
                     {/* Barra de Ações do Card */}
                     {isManager ? (
-                      <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
+                      <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2 flex-wrap">
                         <div className="flex items-center gap-1">
                           <button
                             onClick={() => handleEdit(f)}
@@ -865,40 +925,88 @@ export default function AdminForecastsPage() {
                           >
                             <span className="material-symbols-outlined text-[18px]">edit</span>
                           </button>
+
+                          {!isCancelada ? (
+                            <button
+                              onClick={() => handleSetForecastStatus(f.id, 'cancelada', f.title)}
+                              className="px-2.5 h-9 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 border border-red-500/20 flex items-center gap-1 text-[11px] font-bold transition-colors"
+                              title="Marcar como Escala Cancelada (mantém no histórico e no PDF)"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">cancel</span>
+                              <span>Cancelar</span>
+                            </button>
+                          ) : (
+                            <button
+                              onClick={() => handleSetForecastStatus(f.id, 'prevista', f.title)}
+                              className="px-2.5 h-9 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1 text-[11px] font-bold transition-colors"
+                              title="Reativar como Previsão de Serviço"
+                            >
+                              <span className="material-symbols-outlined text-[15px]">restart_alt</span>
+                              <span>Reativar</span>
+                            </button>
+                          )}
+
                           <button
                             onClick={() => handleDelete(f.id, f.title)}
                             className="size-9 rounded-xl hover:bg-red-50 dark:hover:bg-red-900/20 flex items-center justify-center text-gray-400 hover:text-red-500 transition-colors"
-                            title="Excluir previsão"
+                            title="Excluir definitivamente do banco de dados"
                           >
                             <span className="material-symbols-outlined text-[18px]">delete</span>
                           </button>
                         </div>
 
-                        {/* Botão Principal: Gerar Escala a partir desta previsão */}
-                        <Link href={`/admin/scales/new?forecastId=${f.id}`}>
-                          <button 
-                            className="flex items-center gap-1.5 px-4 h-9 rounded-xl bg-primary text-white text-xs font-bold shadow-md shadow-primary/20 hover:bg-blue-700 transition-all active:scale-95"
-                            title="Aproveitar as informações desta previsão para gerar a escala oficial de serviço com os músicos"
-                          >
-                            <span className="material-symbols-outlined text-[16px]">post_add</span>
-                            Gerar Escala
-                          </button>
-                        </Link>
+                        {/* Botão Principal: Gerar Escala ou Selo de Efetivada */}
+                        <div className="flex items-center gap-1.5">
+                          {isEfetivada ? (
+                            <span className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 text-xs font-bold">
+                              <span className="material-symbols-outlined text-[16px]">verified</span>
+                              Escala Efetivada
+                            </span>
+                          ) : !isCancelada ? (
+                            <Link href={`/admin/scales/new?forecastId=${f.id}`}>
+                              <button 
+                                className="flex items-center gap-1.5 px-4 h-9 rounded-xl bg-primary text-white text-xs font-bold shadow-md shadow-primary/20 hover:bg-blue-700 transition-all active:scale-95"
+                                title="Gerar a escala oficial de serviço (a previsão permanecerá aqui marcada como Escala Efetivada)"
+                              >
+                                <span className="material-symbols-outlined text-[16px]">post_add</span>
+                                Gerar Escala
+                              </button>
+                            </Link>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 px-3 h-9 rounded-xl bg-red-500/15 text-red-600 dark:text-red-400 border border-red-500/30 text-xs font-bold">
+                              <span className="material-symbols-outlined text-[16px]">block</span>
+                              Cancelada
+                            </span>
+                          )}
+                        </div>
                       </div>
                     ) : (
                       <div className="pt-3 border-t border-gray-100 dark:border-gray-800 flex items-center justify-between gap-2">
-                        <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20 flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[14px]">event_available</span>
-                          Previsão em Planejamento
-                        </span>
+                        {isEfetivada ? (
+                          <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 px-3 py-1 rounded-full border border-emerald-500/20 flex items-center gap-1">
+                            <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                            Escala Efetivada
+                          </span>
+                        ) : isCancelada ? (
+                          <span className="text-[11px] font-bold text-red-600 dark:text-red-400 bg-red-500/10 px-3 py-1 rounded-full border border-red-500/20 flex items-center gap-1">
+                            <span className="material-symbols-outlined text-[14px]">cancel</span>
+                            Escala Cancelada
+                          </span>
+                        ) : (
+                          <span className="text-[11px] font-bold text-amber-600 dark:text-amber-400 bg-amber-500/10 px-3 py-1 rounded-full border border-amber-500/20 flex items-center gap-1">
+                            <span className="material-symbols-outlined text-[14px]">event_available</span>
+                            Previsão em Planejamento
+                          </span>
+                        )}
                         <span className="text-xs text-gray-400">
-                          Aguardando escala definitiva
+                          {isEfetivada ? 'Escala oficial publicada' : isCancelada ? 'Serviço cancelado' : 'Aguardando escala definitiva'}
                         </span>
                       </div>
                     )}
 
                   </motion.div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </section>

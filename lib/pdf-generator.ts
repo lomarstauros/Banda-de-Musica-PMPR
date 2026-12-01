@@ -5,7 +5,7 @@ import { collection, getDocs } from 'firebase/firestore';
 import { db } from './firebase';
 import { PMPR_LOGO, BANDA_LOGO } from './pdf-logos';
 import { normalizeSpaces } from './utils';
-import { fmtDate, getTodayYMD } from './format-date';
+import { fmtDate, getTodayYMD, normalizeDateToYMD } from './format-date';
 
 // ─── Helpers ────────────────────────────────────────────────────────────────
 
@@ -773,7 +773,8 @@ export const viewDailyScalesPDF = async (scales: any[], allProfiles: any[] = [])
 };
 
 /**
- * Gera PDF do Quadro de Previsões de Serviço em formato de tabela
+ * Gera PDF do Quadro Anual de Previsões de Serviço separado por mês (ano corrente),
+ * contendo todas as informações fornecidas e a situação (Previsão / Escala Efetivada / Escala Cancelada).
  */
 export const generateForecastsPDF = async (
   forecasts: any[],
@@ -781,6 +782,7 @@ export const generateForecastsPDF = async (
     action?: 'download' | 'view'; 
     signerName?: string; 
     signerRole?: string;
+    year?: number;
   }
 ) => {
   try {
@@ -788,6 +790,66 @@ export const generateForecastsPDF = async (
       alert('Não há previsões de serviços para gerar o PDF.');
       return;
     }
+
+    const targetYear = options?.year || new Date().getFullYear();
+
+    // Filtra todas as previsões do ano corrente
+    const yearForecasts = forecasts
+      .map((f) => ({
+        ...f,
+        _ymd: normalizeDateToYMD(f.date || ''),
+      }))
+      .filter((f) => {
+        if (!f._ymd) return false;
+        const y = parseInt(f._ymd.slice(0, 4), 10);
+        return y === targetYear;
+      })
+      .sort((a, b) => {
+        const cmpDate = (a._ymd || '').localeCompare(b._ymd || '');
+        if (cmpDate !== 0) return cmpDate;
+        return (a.startTime || '').localeCompare(b.startTime || '');
+      });
+
+    if (yearForecasts.length === 0) {
+      alert(`Não há previsões de serviços cadastradas para o ano de ${targetYear}.`);
+      return;
+    }
+
+    const resolveForecastStatus = (f: any): { key: 'efetivada' | 'cancelada' | 'prevista'; label: string } => {
+      const raw = (f?.forecastStatus || f?.status || '').toLowerCase();
+      if (raw === 'efetivada' || raw === 'forecast_efetivada') {
+        return { key: 'efetivada', label: 'ESCALA EFETIVADA' };
+      }
+      if (raw === 'cancelada' || raw === 'forecast_cancelada') {
+        return { key: 'cancelada', label: 'ESCALA CANCELADA' };
+      }
+      return { key: 'prevista', label: 'PREVISÃO' };
+    };
+
+    // Contadores anuais
+    let countEfetivadas = 0;
+    let countCanceladas = 0;
+    let countPrevistas = 0;
+    yearForecasts.forEach((f) => {
+      const st = resolveForecastStatus(f).key;
+      if (st === 'efetivada') countEfetivadas++;
+      else if (st === 'cancelada') countCanceladas++;
+      else countPrevistas++;
+    });
+
+    // Agrupar previsões por mês (0 a 11)
+    const MONTH_NAMES = [
+      'JANEIRO', 'FEVEREIRO', 'MARÇO', 'ABRIL', 'MAIO', 'JUNHO',
+      'JULHO', 'AGOSTO', 'SETEMBRO', 'OUTUBRO', 'NOVEMBRO', 'DEZEMBRO'
+    ];
+    const groupedByMonth = new Map<number, any[]>();
+    yearForecasts.forEach((f) => {
+      const monthIdx = parseInt(f._ymd.slice(5, 7), 10) - 1;
+      if (monthIdx >= 0 && monthIdx <= 11) {
+        if (!groupedByMonth.has(monthIdx)) groupedByMonth.set(monthIdx, []);
+        groupedByMonth.get(monthIdx)!.push(f);
+      }
+    });
 
     const doc = new jsPDF({
       orientation: 'portrait',
@@ -797,8 +859,9 @@ export const generateForecastsPDF = async (
 
     const pageWidth = doc.internal.pageSize.getWidth();
     const pageHeight = doc.internal.pageSize.getHeight();
-    const margin = 15;
-    let curY = 15;
+    const margin = 12;
+    const contentWidth = pageWidth - margin * 2; // 186mm
+    let curY = 14;
 
     // ── LOGOS & CABEÇALHO ----------------------------------------------------
     try {
@@ -809,144 +872,201 @@ export const generateForecastsPDF = async (
         const h = ratio >= 1 ? box / ratio : box;
         doc.addImage(img, 'PNG', boxX + (box - w) / 2, boxY + (box - h) / 2, w, h, alias, 'FAST');
       };
-      if (PMPR_LOGO) drawLogoFit(PMPR_LOGO, margin, curY - 3, 22, 'pmpr_logo_forecast');
-      if (BANDA_LOGO) drawLogoFit(BANDA_LOGO, pageWidth - margin - 22, curY - 3, 22, 'banda_logo_forecast');
+      if (PMPR_LOGO) drawLogoFit(PMPR_LOGO, margin, curY - 2, 22, 'pmpr_logo_forecast');
+      if (BANDA_LOGO) drawLogoFit(BANDA_LOGO, pageWidth - margin - 22, curY - 2, 22, 'banda_logo_forecast');
     } catch (e) {
       console.warn('Erro ao carregar logotipos:', e);
     }
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
+    doc.setFontSize(10.5);
     doc.setTextColor(0, 0, 0);
     doc.text('ESTADO DO PARANÁ', pageWidth / 2, curY, { align: 'center' });
-    doc.text('POLÍCIA MILITAR', pageWidth / 2, curY + 4.5, { align: 'center' });
-    doc.text('COMANDO GERAL', pageWidth / 2, curY + 9, { align: 'center' });
-    doc.text('CENTRO DE COMUNICAÇÃO SOCIAL', pageWidth / 2, curY + 13.5, { align: 'center' });
-    doc.text('BANDA DE MÚSICA', pageWidth / 2, curY + 18, { align: 'center' });
-    curY += 26;
+    doc.text('POLÍCIA MILITAR', pageWidth / 2, curY + 4.3, { align: 'center' });
+    doc.text('COMANDO GERAL', pageWidth / 2, curY + 8.6, { align: 'center' });
+    doc.text('CENTRO DE COMUNICAÇÃO SOCIAL', pageWidth / 2, curY + 12.9, { align: 'center' });
+    doc.text('BANDA DE MÚSICA', pageWidth / 2, curY + 17.2, { align: 'center' });
+    curY += 24;
 
     // ── TÍTULO DO DOCUMENTO --------------------------------------------------
     doc.setFontSize(12);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(15, 23, 42);
-    doc.text('QUADRO DE PREVISÃO DE SERVIÇOS', pageWidth / 2, curY, { align: 'center' });
+    doc.text(`QUADRO ANUAL DE PREVISÃO DE SERVIÇOS — ${targetYear}`, pageWidth / 2, curY, { align: 'center' });
     curY += 5;
 
     doc.setFontSize(8);
-    doc.setFont('helvetica', 'italic');
-    doc.setTextColor(100, 116, 139);
-    doc.text('Planejamento prévio de serviços, solenidades e apresentações musicais', pageWidth / 2, curY, { align: 'center' });
-    curY += 8;
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(71, 85, 105);
+    doc.text(
+      `Total em ${targetYear}: ${yearForecasts.length} previsão(ões)  •  ${countEfetivadas} Efetivada(s)  •  ${countCanceladas} Cancelada(s)  •  ${countPrevistas} Em Planejamento`,
+      pageWidth / 2,
+      curY,
+      { align: 'center' }
+    );
+    curY += 6;
 
-    // Ordenar previsões por data crescente
-    const sortedForecasts = [...forecasts].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-
-    // Montar linhas da tabela
     const daysWeek = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB'];
-    const tableData = sortedForecasts.map((f) => {
-      // Data
-      let dateText = f.date || 'A definir';
-      if (f.date && f.date.includes('-')) {
-        try {
-          const d = new Date(f.date + 'T12:00:00');
-          if (!isNaN(d.getTime())) {
-            const day = String(d.getDate()).padStart(2, '0');
-            const month = String(d.getMonth() + 1).padStart(2, '0');
-            const year = d.getFullYear();
-            dateText = `${day}/${month}/${year}\n(${daysWeek[d.getDay()]})`;
+    const sortedMonthKeys = Array.from(groupedByMonth.keys()).sort((a, b) => a - b);
+
+    // ── LOOP POR MÊS DO ANO CORRENTE -----------------------------------------
+    for (const monthIdx of sortedMonthKeys) {
+      const monthItems = groupedByMonth.get(monthIdx) || [];
+      if (monthItems.length === 0) continue;
+
+      // Garante espaço mínimo para a faixa azul do mês + cabeçalho da tabela + 1 linha
+      if (curY > pageHeight - 48) {
+        doc.addPage();
+        curY = 15;
+      }
+
+      // Faixa azul institucional padronizada para TODOS os meses (incluindo o 1º)
+      doc.setFillColor(19, 91, 236);
+      doc.roundedRect(margin, curY, contentWidth, 7.5, 1.5, 1.5, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9);
+      doc.setTextColor(255, 255, 255);
+      doc.text(`${MONTH_NAMES[monthIdx]} / ${targetYear}`, margin + 3, curY + 5.1);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text(
+        `${monthItems.length} ${monthItems.length === 1 ? 'previsão' : 'previsões'}`,
+        pageWidth - margin - 3,
+        curY + 5.1,
+        { align: 'right' }
+      );
+      curY += 8.8;
+
+      const monthStatuses: Array<'efetivada' | 'cancelada' | 'prevista'> = [];
+
+      const tableData = monthItems.map((f) => {
+        // Data
+        let dateText = f.date || 'A definir';
+        if (f._ymd && f._ymd.includes('-')) {
+          try {
+            const d = new Date(f._ymd + 'T12:00:00');
+            if (!isNaN(d.getTime())) {
+              const day = String(d.getDate()).padStart(2, '0');
+              const month = String(d.getMonth() + 1).padStart(2, '0');
+              const year = d.getFullYear();
+              dateText = `${day}/${month}/${year}\n(${daysWeek[d.getDay()]})`;
+            }
+          } catch { /* fallback */ }
+        }
+
+        // Horários completos
+        const timeLines: string[] = [];
+        if (f.startTime || f.endTime) {
+          timeLines.push(`${f.startTime || '--:--'}${f.endTime ? ` às ${f.endTime}` : ''}`);
+        } else {
+          timeLines.push('--:--');
+        }
+        if (f.departureTime) {
+          timeLines.push(`Saída BM: ${f.departureTime}`);
+        }
+        const timeText = timeLines.join('\n');
+
+        // Todas as informações do evento fornecidas
+        const detailLines: string[] = [];
+        detailLines.push((f.title || 'Previsão de Serviço').toUpperCase());
+        if (f.format) {
+          detailLines.push(`Formato: ${f.format}`);
+        }
+        if (f.location) {
+          detailLines.push(`Local: ${f.location}`);
+        }
+        if (f.uniform) {
+          detailLines.push(`Uniforme: ${f.uniform}`);
+        }
+        if (f.notes) {
+          detailLines.push(`Obs.: ${f.notes}`);
+        }
+        const eventText = detailLines.join('\n');
+
+        // Formação Musical + Protocolo
+        const formationName =
+          f.formation === 'Outros'
+            ? (f.customFormation || 'Outros')
+            : (f.musicalFormation || f.formation || 'Banda Completa');
+        const protocolVal =
+          f.protocolNumber != null && String(f.protocolNumber).trim()
+            ? String(f.protocolNumber).trim()
+            : '';
+        const formProtText = protocolVal
+          ? `${formationName}\nProt.: ${protocolVal}`
+          : formationName;
+
+        // Situação
+        const st = resolveForecastStatus(f);
+        monthStatuses.push(st.key);
+
+        return [
+          dateText,
+          timeText,
+          eventText,
+          formProtText,
+          st.label
+        ];
+      });
+
+      autoTable(doc, {
+        startY: curY,
+        head: [['DATA', 'HORÁRIOS', 'EVENTO / INFORMAÇÕES', 'FORMAÇÃO / PROT.', 'SITUAÇÃO']],
+        body: tableData,
+        theme: 'grid',
+        headStyles: {
+          fillColor: [30, 41, 59],
+          textColor: 255,
+          fontStyle: 'bold',
+          fontSize: 7.5,
+          halign: 'center',
+          valign: 'middle',
+          cellPadding: 2,
+        },
+        bodyStyles: {
+          fontSize: 7.3,
+          textColor: [30, 41, 59],
+          valign: 'middle',
+          cellPadding: 2.2,
+          lineColor: [203, 213, 225],
+          lineWidth: 0.15,
+        },
+        alternateRowStyles: {
+          fillColor: [248, 250, 252],
+        },
+        columnStyles: {
+          0: { cellWidth: 23, halign: 'center', fontStyle: 'bold' },
+          1: { cellWidth: 25, halign: 'center' },
+          2: { cellWidth: 73, halign: 'left' },
+          3: { cellWidth: 35, halign: 'center' },
+          4: { cellWidth: 30, halign: 'center', fontStyle: 'bold' },
+        },
+        didParseCell: (hookData) => {
+          if (hookData.section === 'body' && hookData.column.index === 4) {
+            const stKey = monthStatuses[hookData.row.index];
+            if (stKey === 'efetivada') {
+              hookData.cell.styles.fillColor = [236, 253, 245];
+              hookData.cell.styles.textColor = [5, 122, 85];
+            } else if (stKey === 'cancelada') {
+              hookData.cell.styles.fillColor = [254, 242, 242];
+              hookData.cell.styles.textColor = [185, 28, 28];
+            } else {
+              hookData.cell.styles.fillColor = [255, 251, 235];
+              hookData.cell.styles.textColor = [180, 83, 9];
+            }
           }
-        } catch { /* fallback */ }
-      }
+        },
+        margin: { left: margin, right: margin, bottom: 20 },
+      });
 
-      // Horário
-      let timeText = '';
-      if (f.startTime) {
-        timeText = `${f.startTime}${f.endTime ? ` às ${f.endTime}` : ''}`;
-      } else {
-        timeText = '--:--';
-      }
-      if (f.departureTime) {
-        timeText += `\nSaída: ${f.departureTime}`;
-      }
+      curY = ((doc as any).lastAutoTable ? (doc as any).lastAutoTable.finalY : curY + 30) + 6;
+    }
 
-      // Evento / Local
-      let eventText = (f.title || 'Previsão de Serviço').toUpperCase();
-      if (f.location) {
-        eventText += `\nLocal: ${f.location}`;
-      }
-      if (f.uniform) {
-        eventText += `\nFardamento: ${f.uniform}`;
-      }
-      if (f.notes) {
-        eventText += `\nObs: ${f.notes}`;
-      }
-
-      // Formação Musical
-      const formationText = f.musicalFormation || f.formation || 'Banda Completa';
-
-      // Protocolo
-      const protocolText = f.protocolNumber != null && String(f.protocolNumber).trim() ? String(f.protocolNumber).trim() : '-';
-
-      return [
-        dateText,
-        timeText,
-        eventText,
-        formationText,
-        protocolText
-      ];
-    });
-
-    // ── TABELA DE PREVISÕES -------------------------------------------------
-    autoTable(doc, {
-      startY: curY,
-      head: [['DATA', 'HORÁRIO', 'TÍTULO / EVENTO', 'FORMAÇÃO MUSICAL', 'PROTOCOLO']],
-      body: tableData,
-      theme: 'grid',
-      headStyles: {
-        fillColor: [19, 91, 236], // Azul Institucional PMPR
-        textColor: 255,
-        fontStyle: 'bold',
-        fontSize: 8,
-        halign: 'center',
-        valign: 'middle',
-        cellPadding: 2.5,
-      },
-      bodyStyles: {
-        fontSize: 7.5,
-        textColor: [30, 41, 59],
-        valign: 'middle',
-        cellPadding: 2.5,
-      },
-      alternateRowStyles: {
-        fillColor: [248, 250, 252],
-      },
-      columnStyles: {
-        0: { cellWidth: 26, halign: 'center', fontStyle: 'bold' },
-        1: { cellWidth: 28, halign: 'center' },
-        2: { cellWidth: 62, halign: 'left' },
-        3: { cellWidth: 36, halign: 'center', fontStyle: 'bold' },
-        4: { cellWidth: 28, halign: 'center', fontStyle: 'bold' },
-      },
-      margin: { left: margin, right: margin, bottom: 25 },
-      didDrawPage: () => {
-        const pageNum = doc.getNumberOfPages();
-        doc.setFontSize(7);
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(140, 140, 140);
-        doc.text(
-          `Página ${pageNum} — Banda de Música da PMPR — Documento emitido em ${new Date().toLocaleDateString('pt-BR')}`,
-          pageWidth / 2,
-          pageHeight - 8,
-          { align: 'center' }
-        );
-      }
-    });
-
-    const finalY = (doc as any).lastAutoTable ? (doc as any).lastAutoTable.finalY : curY + 60;
-    let sigY = finalY + 12;
+    let sigY = curY + 6;
 
     // Quebra de página se não couber o bloco de assinatura
-    if (sigY > pageHeight - 40) {
+    if (sigY > pageHeight - 36) {
       doc.addPage();
       sigY = 25;
     }
@@ -997,8 +1117,24 @@ export const generateForecastsPDF = async (
     doc.setTextColor(60, 60, 60);
     doc.text(signerRole, blockCenterX, sigY, { align: 'center' });
 
-    // Output
-    const filename = `Previsoes_${fmtDate(getTodayYMD()).replace(/\//g, '-')}.pdf`;
+    // Rodapé com contagem total de páginas em todas as páginas
+    const totalPages = doc.getNumberOfPages();
+    const emittedAt = new Date().toLocaleDateString('pt-BR');
+    for (let p = 1; p <= totalPages; p++) {
+      doc.setPage(p);
+      doc.setFontSize(7);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(140, 140, 140);
+      doc.text(
+        `Página ${p} de ${totalPages} — Banda de Música da PMPR — Previsões ${targetYear} — Emitido em ${emittedAt}`,
+        pageWidth / 2,
+        pageHeight - 8,
+        { align: 'center' }
+      );
+    }
+
+    // Output com nome de arquivo curto e limpo para celular
+    const filename = `Previsoes_${targetYear}.pdf`;
     if (options?.action === 'view') {
       const pdfBlob = doc.output('blob');
       const url = URL.createObjectURL(pdfBlob);
@@ -1015,7 +1151,7 @@ export const generateForecastsPDF = async (
 
 export const viewForecastsPDF = async (
   forecasts: any[],
-  options?: { signerName?: string; signerRole?: string }
+  options?: { signerName?: string; signerRole?: string; year?: number }
 ) => {
   return generateForecastsPDF(forecasts, { ...options, action: 'view' });
 };

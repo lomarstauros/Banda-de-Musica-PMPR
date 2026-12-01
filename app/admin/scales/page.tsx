@@ -190,7 +190,7 @@ export default function AdminScalesListPage() {
       const isToday = day === currentDay && currentMonth === now.getMonth() && currentYear === now.getFullYear();
       const dayEvents = getEventsForDay(day);
       const hasConfirmedScale = dayEvents.some(e => !e.isForecast);
-      const hasForecast = dayEvents.some(e => e.isForecast);
+      const hasForecast = dayEvents.some(e => e.isForecast && e.forecastStatus !== 'efetivada' && e.forecastStatus !== 'cancelada' && e.status !== 'forecast_efetivada' && e.status !== 'forecast_cancelada');
       paddedDays.push(
         <button key={i} onClick={() => setSelectedDate(day)} className="h-10 w-full flex items-center justify-center relative group">
           <div className="flex flex-col items-center">
@@ -219,7 +219,7 @@ export default function AdminScalesListPage() {
       const isToday = day === currentDay && currentMonth === now.getMonth() && currentYear === now.getFullYear();
       const dayEvents = getEventsForDay(day);
       const hasConfirmedScale = dayEvents.some(e => !e.isForecast);
-      const hasForecast = dayEvents.some(e => e.isForecast);
+      const hasForecast = dayEvents.some(e => e.isForecast && e.forecastStatus !== 'efetivada' && e.forecastStatus !== 'cancelada' && e.status !== 'forecast_efetivada' && e.status !== 'forecast_cancelada');
       return (
         <button key={i} onClick={() => setSelectedDate(day)} className="h-10 w-full flex items-center justify-center relative group">
           <div className="flex flex-col items-center">
@@ -326,7 +326,7 @@ export default function AdminScalesListPage() {
   const handleDownloadForecastsPDF = async () => {
     try {
       setPdfGenerating(true);
-      await generateForecastsPDF(filteredForecasts.length > 0 ? filteredForecasts : allForecasts);
+      await generateForecastsPDF(allForecasts, { year: new Date().getFullYear() });
     } catch (e) {
       console.error(e);
     } finally {
@@ -337,7 +337,7 @@ export default function AdminScalesListPage() {
   const handleViewForecastsPDF = async () => {
     try {
       setPdfGenerating(true);
-      await viewForecastsPDF(filteredForecasts.length > 0 ? filteredForecasts : allForecasts);
+      await viewForecastsPDF(allForecasts, { year: new Date().getFullYear() });
     } catch (e) {
       console.error(e);
     } finally {
@@ -550,20 +550,44 @@ export default function AdminScalesListPage() {
 
                 // Card diferenciado para "Previsão de Serviço"
                 if (scale.isForecast) {
+                  const rawFStatus = (scale.forecastStatus || scale.status || '').toLowerCase();
+                  const isEfetivada = rawFStatus === 'efetivada' || rawFStatus === 'forecast_efetivada';
+                  const isCancelada = rawFStatus === 'cancelada' || rawFStatus === 'forecast_cancelada';
+
                   return (
-                    <div key={scale.id} className="bg-[#080d16]/90 rounded-3xl border-2 border-amber-500/30 p-5 flex flex-col gap-3.5 shadow-xl shadow-black/50 hover:border-amber-400/50 transition-all relative overflow-hidden">
+                    <div key={scale.id} className={`bg-[#080d16]/90 rounded-3xl border-2 p-5 flex flex-col gap-3.5 shadow-xl shadow-black/50 transition-all relative overflow-hidden ${
+                      isEfetivada
+                        ? 'border-emerald-500/35 hover:border-emerald-400/50'
+                        : isCancelada
+                        ? 'border-red-500/35 hover:border-red-400/50 opacity-85'
+                        : 'border-amber-500/30 hover:border-amber-400/50'
+                    }`}>
                       <div className="flex justify-between items-start gap-2">
                         <div>
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500 text-slate-950 shadow-sm whitespace-nowrap shrink-0">
-                              <span className="material-symbols-outlined text-[14px]">calendar_clock</span>
-                              Previsão de Serviço
-                            </span>
-                            <span className="text-xs font-bold text-amber-300">
-                              Em Planejamento
-                            </span>
+                            {isEfetivada ? (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-emerald-600 text-white shadow-sm whitespace-nowrap shrink-0">
+                                <span className="material-symbols-outlined text-[14px]">check_circle</span>
+                                Escala Efetivada
+                              </span>
+                            ) : isCancelada ? (
+                              <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-red-600 text-white shadow-sm whitespace-nowrap shrink-0">
+                                <span className="material-symbols-outlined text-[14px]">cancel</span>
+                                Escala Cancelada
+                              </span>
+                            ) : (
+                              <>
+                                <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-amber-500 text-slate-950 shadow-sm whitespace-nowrap shrink-0">
+                                  <span className="material-symbols-outlined text-[14px]">calendar_clock</span>
+                                  Previsão de Serviço
+                                </span>
+                                <span className="text-xs font-bold text-amber-300">
+                                  Em Planejamento
+                                </span>
+                              </>
+                            )}
                           </div>
-                          <h3 className="text-base font-bold text-white mt-1.5">{scale.title}</h3>
+                          <h3 className={`text-base font-bold mt-1.5 ${isCancelada ? 'text-slate-400 line-through' : 'text-white'}`}>{scale.title}</h3>
                           <div className="flex items-center gap-2 mt-1 flex-wrap">
                             <span className="text-xs text-slate-400">{fmtDate(scale.date)}</span>
                             {scale.musicalFormation && (
@@ -1011,18 +1035,42 @@ export default function AdminScalesListPage() {
                       const formationText = forecast.formation === 'Outros' 
                         ? (forecast.customFormation || 'Outros') 
                         : (forecast.formation || forecast.musicalFormation || 'Banda Completa');
+                      const rawModalStatus = (forecast.forecastStatus || forecast.status || '').toLowerCase();
+                      const isModalEfetivada = rawModalStatus === 'efetivada' || rawModalStatus === 'forecast_efetivada';
+                      const isModalCancelada = rawModalStatus === 'cancelada' || rawModalStatus === 'forecast_cancelada';
 
                       return (
                         <div
                           key={forecast.id}
-                          className="bg-white dark:bg-gray-800/80 rounded-2xl border border-gray-200 dark:border-gray-700/70 p-4 sm:p-5 hover:border-amber-400 dark:hover:border-amber-500 hover:shadow-md transition-all flex flex-col gap-3 group relative overflow-hidden"
+                          className={`bg-white dark:bg-gray-800/80 rounded-2xl border p-4 sm:p-5 hover:shadow-md transition-all flex flex-col gap-3 group relative overflow-hidden ${
+                            isModalEfetivada
+                              ? 'border-emerald-400/60 dark:border-emerald-500/40'
+                              : isModalCancelada
+                              ? 'border-red-400/60 dark:border-red-500/40 opacity-85'
+                              : 'border-gray-200 dark:border-gray-700/70 hover:border-amber-400 dark:hover:border-amber-500'
+                          }`}
                         >
                           {/* Barra de destaque lateral */}
-                          <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-amber-500" />
+                          <div className={`absolute left-0 top-0 bottom-0 w-1.5 ${
+                            isModalEfetivada ? 'bg-emerald-500' : isModalCancelada ? 'bg-red-500' : 'bg-amber-500'
+                          }`} />
 
                           {/* Linha 1: Data, Status, Formato e Protocolo */}
                           <div className="flex items-center justify-between gap-2 flex-wrap pl-1.5">
                             <div className="flex items-center gap-2 flex-wrap">
+                              {/* Badge de Situação */}
+                              {isModalEfetivada ? (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">
+                                  <span className="material-symbols-outlined text-[13px]">check_circle</span>
+                                  Escala Efetivada
+                                </span>
+                              ) : isModalCancelada ? (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-red-600 text-white text-[10px] font-black uppercase tracking-wider shadow-sm">
+                                  <span className="material-symbols-outlined text-[13px]">cancel</span>
+                                  Escala Cancelada
+                                </span>
+                              ) : null}
+
                               {/* Badge de Data com dia da semana */}
                               <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-300 text-xs font-black">
                                 <span className="material-symbols-outlined text-[16px] text-amber-500">calendar_today</span>

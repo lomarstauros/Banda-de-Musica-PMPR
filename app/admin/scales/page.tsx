@@ -691,24 +691,19 @@ export default function AdminScalesListPage() {
                   >
                     {/* Banner grande e visual avisando que o militar está escalado nesta escala */}
                     {isUserEscalado && (
-                      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white p-3.5 sm:p-4 flex items-center justify-between shadow-xl shadow-blue-600/30 border border-blue-400/40">
-                        <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
-                          <div className="size-10 sm:size-11 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/30 shadow-inner">
-                            <span className="material-symbols-outlined text-[24px] sm:text-[26px] text-white">person_check</span>
-                          </div>
-                          <div className="flex flex-col min-w-0">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-blue-200">
-                              Atenção Militar
-                            </span>
-                            <h4 className="text-sm sm:text-base font-black tracking-tight text-white leading-tight truncate">
-                              VOCÊ ESTÁ NESSA ESCALA!
-                            </h4>
-                          </div>
+                      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white p-3.5 sm:p-4 flex items-center gap-3 shadow-xl shadow-blue-600/30 border border-blue-400/40">
+                        <div className="size-10 sm:size-11 rounded-xl bg-white/20 backdrop-blur-md flex items-center justify-center shrink-0 border border-white/30 shadow-inner">
+                          <span className="material-symbols-outlined text-[22px] sm:text-[26px] text-white">person_check</span>
                         </div>
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/25 text-[11px] font-black uppercase tracking-wider backdrop-blur-md border border-white/40 shadow-sm shrink-0">
-                          <span className="material-symbols-outlined text-[15px] text-emerald-300">verified</span>
-                          <span>Escalado</span>
-                        </span>
+                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between flex-1 min-w-0 gap-1.5 sm:gap-3">
+                          <h4 className="text-[13px] sm:text-base font-black tracking-tight text-white leading-snug">
+                            VOCÊ ESTÁ NESSA ESCALA!
+                          </h4>
+                          <span className="inline-flex items-center self-start sm:self-auto gap-1 px-2.5 py-0.5 rounded-full bg-white/20 text-[10px] font-black uppercase tracking-wider backdrop-blur-md border border-white/35 shadow-sm shrink-0">
+                            <span className="material-symbols-outlined text-[13px] text-emerald-300">verified</span>
+                            <span>Escalado</span>
+                          </span>
+                        </div>
                       </div>
                     )}
                     <div className="flex justify-between items-start">

@@ -570,8 +570,9 @@ const drawScalePage = (
         wName += doc.getTextWidth(seg.text);
       });
 
-      doc.setFont('helvetica', 'normal');
+      doc.setFont('helvetica', 'bold');
       const wTitle = doc.getTextWidth(titleLine);
+      doc.setFont('helvetica', 'normal');
       const wDate = signDate ? doc.getTextWidth(signDate) : 0;
 
       // Bloco alinhado à direita da folha, com os textos centralizados entre si dentro do bloco
@@ -604,9 +605,9 @@ const drawScalePage = (
         startNameX += doc.getTextWidth(seg.text);
       });
 
-      // Linha 3: Título do cargo
+      // Linha 3: Título do cargo (todo em negrito)
       footerY += 4.5;
-      doc.setFont('helvetica', 'normal');
+      doc.setFont('helvetica', 'bold');
       doc.setTextColor(0, 0, 0);
       doc.text(titleLine, blockCenterX, footerY, { align: 'center' });
 
@@ -1084,8 +1085,11 @@ export const generateForecastsPDF = async (
     doc.setFont('helvetica', 'bold');
     const wName = doc.getTextWidth(signerName);
 
-    doc.setFont('helvetica', 'normal');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
     const wTitle = doc.getTextWidth(signerRole);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
     const wDate = signDate ? doc.getTextWidth(signDate) : 0;
 
     const blockMaxWidth = Math.max(wRed, wName, wTitle, wDate, 65);
@@ -1112,9 +1116,9 @@ export const generateForecastsPDF = async (
     doc.text(signerName, blockCenterX, sigY, { align: 'center' });
     sigY += 3.5;
 
-    doc.setFont('helvetica', 'normal');
+    doc.setFont('helvetica', 'bold');
     doc.setFontSize(7.5);
-    doc.setTextColor(60, 60, 60);
+    doc.setTextColor(0, 0, 0);
     doc.text(signerRole, blockCenterX, sigY, { align: 'center' });
 
     // Rodapé com contagem total de páginas em todas as páginas

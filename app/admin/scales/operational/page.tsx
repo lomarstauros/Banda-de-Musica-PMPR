@@ -4,13 +4,14 @@ import Link from 'next/link';
 import { motion, AnimatePresence } from 'motion/react';
 import { useEffect, useState, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
-import { collection, addDoc, serverTimestamp, query, orderBy, getDocs, writeBatch, doc, getDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp, query, orderBy, getDocs, writeBatch, doc, getDoc, where } from 'firebase/firestore';
 import { db } from '@/lib/firebase';
 import { isMusicianAvailable, getCurrentMilitaryStatus, getEffectiveMilitaryLeave } from '@/lib/military-status';
 import { sortByRankThenName } from '@/lib/sort-military';
 import { fmtDate, getTodayYMD, normalizeDateToYMD } from '@/lib/format-date';
 import { useFirebase } from '@/components/providers/firebase-provider';
 import { MilitaryStatusBadge } from '@/components/ui/military-status-badge';
+import { buildRange } from '@/components/scales/availability-board';
 
 const OPM_OPTIONS = [
   '12º BPM',
@@ -116,6 +117,66 @@ export default function AdminNewOperationalScalePage() {
     return `${m.rank || ''} ${m.war_name || m.name || ''}`.trim();
   };
 
+  // Escalas já existentes na data selecionada (para aviso autorizável de conflito de horário)
+  const [existingDateScales, setExistingDateScales] = useState<any[]>([]);
+  const [authorizedDuplicateIds, setAuthorizedDuplicateIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setAuthorizedDuplicateIds([]);
+    if (!date) {
+      setExistingDateScales([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const q = query(collection(db, 'scales'), where('date', '==', date));
+        const snap = await getDocs(q);
+        if (cancelled) return;
+        const list = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter((d: any) => !d.isForecast && d.classification !== 'folga');
+        setExistingDateScales(list);
+      } catch (err) {
+        console.warn('Erro ao consultar escalas existentes na data:', err);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [date]);
+
+  const timesOverlapOp = (aStart: string, aEnd: string, bStart: string, bEnd: string) => {
+    if (!aStart || !bStart) return false;
+    if (aStart === bStart) return true;
+    const rA = buildRange(aStart, aEnd);
+    const rB = buildRange(bStart, bEnd);
+    if (rA.start === null || rB.start === null) return false;
+    const endA = rA.end ?? rA.start + 1;
+    const endB = rB.end ?? rB.start + 1;
+    return rA.start < endB && rB.start < endA;
+  };
+
+  const findOpConflictTitle = (uid: string): string | null => {
+    for (const s of existingDateScales) {
+      const sStart = s.departureTime || s.startTime || s.time || '';
+      const sEnd = s.returnTime || s.endTime || '';
+      if (!timesOverlapOp(startTime, endTime, sStart, sEnd)) continue;
+      const inScale =
+        s.serviceChief?.id === uid ||
+        s.driver?.id === uid ||
+        (Array.isArray(s.musicians) && s.musicians.some((m: any) => (typeof m === 'object' ? m?.id : m) === uid)) ||
+        s.expediente?.regenteMaestroId === uid ||
+        s.expediente?.regenteId === uid ||
+        s.expediente?.arquivoId === uid ||
+        s.expediente?.sargenteacaoId === uid ||
+        s.expediente?.p4FinancasTransporteId === uid ||
+        (Array.isArray(s.expediente?.administrativo) && s.expediente.administrativo.some((m: any) => m?.id === uid)) ||
+        (Array.isArray(s.expediente?.obra) && s.expediente.obra.some((m: any) => m?.id === uid)) ||
+        (Array.isArray(s.expediente?.permanencia) && s.expediente.permanencia.some((m: any) => m?.id === uid));
+      if (inScale) return s.title || s.format || 'Outra Escala';
+    }
+    return null;
+  };
+
   // Toggle do militar patrulheiro
   const handleTogglePatrolMember = (id: string) => {
     const musician = musicians.find(m => m.id === id);
@@ -123,6 +184,17 @@ export default function AdminNewOperationalScalePage() {
 
     // Se é chefe ou motorista, não pode selecionar como patrulheiro
     if (id === serviceChiefId || id === driverId) return;
+
+    if (!selectedPatrolMemberIds.includes(id)) {
+      const conflictTitle = findOpConflictTitle(id);
+      if (conflictTitle) {
+        const allowed = window.confirm(
+          `Atenção! ${getMusicianLabel(musician)} já está escalado em "${conflictTitle}" no mesmo horário.\n\nDeseja autorizar e duplicar o nome deste militar nesta escala mesmo assim?`
+        );
+        if (!allowed) return;
+        setAuthorizedDuplicateIds(prev => (prev.includes(id) ? prev : [...prev, id]));
+      }
+    }
 
     setSelectedPatrolMemberIds(prev =>
       prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]
@@ -163,6 +235,23 @@ export default function AdminNewOperationalScalePage() {
         const leave = getEffectiveMilitaryLeave(m, date);
         const motivo = leave?.status || 'Afastado';
         setError(`O militar ${getMusicianLabel(m)} está com status "${motivo}" na data ${fmtDate(date)} e não pode ser escalado.`);
+        return;
+      }
+    }
+
+    // Verificar conflito de horário com outras escalas (permite autorizar e duplicar)
+    const opConflicts: string[] = [];
+    for (const pid of participantIds) {
+      if (authorizedDuplicateIds.includes(pid)) continue;
+      const conflictTitle = findOpConflictTitle(pid);
+      if (conflictTitle) {
+        const m = musicians.find(x => x.id === pid);
+        opConflicts.push(`- ${m ? getMusicianLabel(m) : 'Militar'} (em "${conflictTitle}")`);
+      }
+    }
+    if (opConflicts.length > 0) {
+      const confirmMsg = `Atenção! O(s) usuário(s) já está(ão) escalado(s) em outra escala nessa mesma data e horário:\n\n${opConflicts.join('\n')}\n\nDeseja autorizar e duplicar o(s) nome(s) mesmo assim?`;
+      if (!window.confirm(confirmMsg)) {
         return;
       }
     }

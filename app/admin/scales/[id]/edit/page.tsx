@@ -11,6 +11,7 @@ import { isMusicianAvailable } from '@/lib/military-status';
 import { sortByRankThenName } from '@/lib/sort-military';
 import { MilitaryStatusBadge } from '@/components/ui/military-status-badge';
 import { areScalesSameScheduleOrOverlapping, isExpedienteScale } from '@/lib/notification-dedup';
+import { buildRange } from '@/components/scales/availability-board';
 
 export default function AdminEditScalePage() {
   const params = useParams();
@@ -329,10 +330,83 @@ export default function AdminEditScalePage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  const [existingDateScales, setExistingDateScales] = useState<any[]>([]);
+  const [authorizedDuplicateIds, setAuthorizedDuplicateIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setAuthorizedDuplicateIds([]);
+    if (!formData.date) {
+      setExistingDateScales([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const q = query(collection(db, "scales"), where("date", "==", formData.date));
+        const snap = await getDocs(q);
+        if (cancelled) return;
+        const list = snap.docs
+          .filter(d => d.id !== params.id)
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter((d: any) => !d.isForecast && d.classification !== 'folga');
+        setExistingDateScales(list);
+      } catch (err) {
+        console.warn("Erro ao consultar escalas existentes na data:", err);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [formData.date, params.id]);
+
+  const timesOverlapEdit = (aStart: string, aEnd: string, bStart: string, bEnd: string) => {
+    if (!aStart || !bStart) return false;
+    if (aStart === bStart) return true;
+    const rA = buildRange(aStart, aEnd);
+    const rB = buildRange(bStart, bEnd);
+    if (rA.start === null || rB.start === null) return false;
+    const endA = rA.end ?? rA.start + 1;
+    const endB = rB.end ?? rB.start + 1;
+    return rA.start < endB && rB.start < endA;
+  };
+
+  const findScaleConflictForMusician = (uid: string): string | null => {
+    const curStart = formData.departureTime || formData.startTime || '';
+    const curEnd = formData.returnTime || formData.endTime || '';
+    for (const s of existingDateScales) {
+      const sStart = s.departureTime || s.startTime || s.time || '';
+      const sEnd = s.returnTime || s.endTime || '';
+      if (!timesOverlapEdit(curStart, curEnd, sStart, sEnd)) continue;
+      const inScale =
+        s.serviceChief?.id === uid ||
+        s.driver?.id === uid ||
+        (Array.isArray(s.musicians) && s.musicians.some((m: any) => (typeof m === 'object' ? m?.id : m) === uid)) ||
+        s.expediente?.regenteMaestroId === uid ||
+        s.expediente?.regenteId === uid ||
+        s.expediente?.arquivoId === uid ||
+        s.expediente?.sargenteacaoId === uid ||
+        s.expediente?.p4FinancasTransporteId === uid ||
+        (Array.isArray(s.expediente?.administrativo) && s.expediente.administrativo.some((m: any) => m?.id === uid)) ||
+        (Array.isArray(s.expediente?.obra) && s.expediente.obra.some((m: any) => m?.id === uid)) ||
+        (Array.isArray(s.expediente?.permanencia) && s.expediente.permanencia.some((m: any) => m?.id === uid));
+      if (inScale) return s.title || s.format || 'Outra Escala';
+    }
+    return null;
+  };
+
   const handleMusicianToggle = (id: string) => {
     const musician = musicians.find(m => m.id === id);
     if (musician && !isMusicianAvailable(musician, formData.date)) {
       return;
+    }
+    if (!selectedMusicians.includes(id)) {
+      const conflictTitle = findScaleConflictForMusician(id);
+      if (conflictTitle) {
+        const name = musician ? `${musician.rank || ''} ${musician.war_name || musician.name || ''}`.trim() : 'Militar';
+        const allowed = window.confirm(
+          `Atenção! ${name} já está escalado em "${conflictTitle}" no mesmo horário.\n\nDeseja autorizar e duplicar o nome deste militar nesta escala mesmo assim?`
+        );
+        if (!allowed) return;
+        setAuthorizedDuplicateIds(prev => (prev.includes(id) ? prev : [...prev, id]));
+      }
     }
     setSelectedMusicians(prev =>
       prev.includes(id) ? prev.filter(m => m !== id) : [...prev, id]
@@ -438,17 +512,20 @@ export default function AdminEditScalePage() {
         : null;
 
       // 1.5 Verificar conflitos de horário
-      const schedules: { uid: string, title: string, startTime: string, scaleId: string }[] = [];
+      const schedules: { uid: string, title: string, startTime: string, endTime: string, scaleId: string }[] = [];
       const existingScalesQ = query(collection(db, "scales"), where("date", "==", formData.date));
       const existingSnap = await getDocs(existingScalesQ);
       existingSnap.forEach(docSnap => {
         if (docSnap.id === params.id) return; // Ignora a escala atual que está sendo editada
         const d = docSnap.data();
-        const sTime = d.startTime;
+        if (d.isForecast || d.classification === 'folga') return;
+        const sTime = d.departureTime || d.startTime || d.time || '';
+        const eTime = d.returnTime || d.endTime || '';
         if (!sTime) return;
-        const addUid = (uid: string | null | undefined) => { if (uid) schedules.push({ uid, title: d.title || d.format || 'Serviço', startTime: sTime, scaleId: docSnap.id }); };
+        const addUid = (uid: string | null | undefined) => { if (uid) schedules.push({ uid, title: d.title || d.format || 'Serviço', startTime: sTime, endTime: eTime, scaleId: docSnap.id }); };
 
         if (d.serviceChief?.id) addUid(d.serviceChief.id);
+        if (d.driver?.id) addUid(d.driver.id);
         if (d.musicians) d.musicians.forEach((m: any) => addUid(m.id));
         if (d.expediente) {
           addUid(d.expediente.regenteMaestroId);
@@ -475,9 +552,14 @@ export default function AdminEditScalePage() {
       expediente.obra.forEach((id: string) => addCurrentUid(id));
       expediente.permanencia.forEach((id: string) => addCurrentUid(id));
 
+      const curStart = formData.departureTime || formData.startTime || '';
+      const curEnd = formData.returnTime || formData.endTime || '';
       const conflicts: string[] = [];
       for (const uid of currentScaleUids) {
-        const existingConflict = schedules.find(s => s.uid === uid && s.startTime === formData.startTime);
+        if (authorizedDuplicateIds.includes(uid)) continue;
+        const existingConflict = schedules.find(
+          s => s.uid === uid && timesOverlapEdit(s.startTime, s.endTime, curStart, curEnd)
+        );
         if (existingConflict) {
           const m = musicians.find((mx: any) => mx.id === uid);
           const name = m ? (m.war_name || m.name) : 'Militar';
@@ -487,7 +569,7 @@ export default function AdminEditScalePage() {
       }
 
       if (conflicts.length > 0) {
-        const confirmMsg = `Atenção! O(s) usuário(s) já tem uma escala de serviço nessa mesma data e horário:\n\n${conflicts.join('\n')}\n\nVocê tem certeza que deseja continuar e salvar a edição?`;
+        const confirmMsg = `Atenção! O(s) usuário(s) já tem uma escala de serviço nessa mesma data e horário:\n\n${conflicts.join('\n')}\n\nDeseja autorizar e duplicar o(s) nome(s) mesmo assim?`;
         if (!window.confirm(confirmMsg)) {
           setSaving(false);
           return;

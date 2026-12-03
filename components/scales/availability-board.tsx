@@ -66,15 +66,15 @@ export default function AvailabilityBoard({ date, musicians, occupations, isAvai
 
   const { available, blocked } = useMemo(() => {
     const available: any[] = [];
-    const blocked: { m: any; reason: string }[] = [];
+    const blocked: { m: any; reason: string; isConflict: boolean }[] = [];
     if (!active) return { available, blocked };
     const q = search.trim().toLowerCase();
     musicians.forEach(m => {
       if (active.ids.includes(m.id)) return;
       if (q && !getLabel(m.id).toLowerCase().includes(q) && !(m.instrument || '').toLowerCase().includes(q)) return;
-      if (!isAvailable(m)) { blocked.push({ m, reason: 'Afastado / indisponível na data' }); return; }
+      if (!isAvailable(m)) { blocked.push({ m, reason: 'Afastado / indisponível na data', isConflict: false }); return; }
       const c = findConflict(occupations, active.key, m.id);
-      if (c) { blocked.push({ m, reason: `Já escalado em: ${c.label}` }); return; }
+      if (c) { blocked.push({ m, reason: `Já escalado em: ${c.label}`, isConflict: true }); return; }
       available.push(m);
     });
     return { available, blocked };
@@ -169,12 +169,24 @@ export default function AvailabilityBoard({ date, musicians, occupations, isAvai
 
         {blocked.length > 0 && (
           <details className="mt-1">
-            <summary className="text-[10px] font-bold text-gray-400 uppercase cursor-pointer">Indisponíveis neste horário ({blocked.length})</summary>
+            <summary className="text-[10px] font-bold text-gray-400 uppercase cursor-pointer">Indisponíveis / Em outra escala neste horário ({blocked.length})</summary>
             <div className="flex flex-col mt-1 divide-y divide-gray-100 dark:divide-gray-800">
-              {blocked.map(({ m, reason }) => (
-                <div key={m.id} className="flex items-center justify-between py-1.5 opacity-60">
-                  <span className="text-xs font-semibold dark:text-white">{getLabel(m.id)}</span>
-                  <span className="text-[9px] text-gray-500 text-right">{reason}</span>
+              {blocked.map(({ m, reason, isConflict }) => (
+                <div key={m.id} className={`flex items-center justify-between gap-2 py-1.5 ${isConflict ? 'opacity-90' : 'opacity-60'}`}>
+                  <div className="min-w-0">
+                    <span className="text-xs font-semibold dark:text-white block truncate">{getLabel(m.id)}</span>
+                    <span className="text-[9px] text-gray-500 block truncate">{reason}</span>
+                  </div>
+                  {isConflict && (
+                    <button
+                      type="button"
+                      onClick={() => onAssign(active.key, m.id)}
+                      className="shrink-0 px-2.5 py-1 rounded-lg bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-500 dark:text-amber-400 text-[10px] font-bold transition-colors cursor-pointer"
+                      title="Autorizar e duplicar este militar nesta escala mesmo estando em outra no mesmo horário"
+                    >
+                      Duplicar
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

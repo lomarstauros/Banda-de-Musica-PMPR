@@ -230,6 +230,9 @@ export default function AdminNewScalePage() {
   };
 
   const updateExtraService = (id: string, field: string, value: any) => {
+    if (field === 'serviceChief' && value) {
+      if (blockIfConflict(`svc:${id}`, value)) return;
+    }
     setExtraServices(prev => prev.map(s => s.id === id ? { ...s, [field]: value } : s));
   };
 
@@ -355,6 +358,34 @@ export default function AdminNewScalePage() {
     setViewMode(mode);
   };
 
+  // Escalas já publicadas na mesma data (para alertar conflito de horário em tempo real)
+  const [existingDateScales, setExistingDateScales] = useState<any[]>([]);
+  // IDs de militares cuja duplicação em outro horário conflitante já foi autorizada pelo gestor
+  const [authorizedDuplicateIds, setAuthorizedDuplicateIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    setAuthorizedDuplicateIds([]);
+    if (!sharedDate) {
+      setExistingDateScales([]);
+      return;
+    }
+    let cancelled = false;
+    (async () => {
+      try {
+        const q = query(collection(db, "scales"), where("date", "==", sharedDate));
+        const snap = await getDocs(q);
+        if (cancelled) return;
+        const list = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter((d: any) => !d.isForecast && d.classification !== 'folga');
+        setExistingDateScales(list);
+      } catch (err) {
+        console.warn("Erro ao consultar escalas existentes na data:", err);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [sharedDate]);
+
   const occupations = useMemo<Occupation[]>(() => {
     const list: Occupation[] = [];
     if (includeExpediente) {
@@ -373,13 +404,44 @@ export default function AdminNewScalePage() {
       list.push({ key: `svc:${s.id}`, label, ...r, ids: s.selectedMusicians, assignable: true });
       if (s.serviceChief) list.push({ key: `svc-chief:${s.id}`, label: `${label} (Chefe)`, ...r, ids: [s.serviceChief], assignable: false });
     });
+    // Escalas já publicadas no banco para esta mesma data
+    existingDateScales.forEach((s: any) => {
+      const ids = new Set<string>();
+      if (s.serviceChief?.id) ids.add(s.serviceChief.id);
+      if (s.driver?.id) ids.add(s.driver.id);
+      if (Array.isArray(s.musicians)) s.musicians.forEach((m: any) => { const mid = typeof m === 'object' ? m?.id : m; if (mid) ids.add(mid); });
+      if (s.expediente) {
+        [s.expediente.regenteMaestroId, s.expediente.regenteId, s.expediente.arquivoId, s.expediente.sargenteacaoId, s.expediente.p4FinancasTransporteId]
+          .forEach(id => { if (id) ids.add(id); });
+        s.expediente.administrativo?.forEach((m: any) => { if (m?.id) ids.add(m.id); });
+        s.expediente.obra?.forEach((m: any) => { if (m?.id) ids.add(m.id); });
+        s.expediente.permanencia?.forEach((m: any) => { if (m?.id) ids.add(m.id); });
+      }
+      if (ids.size === 0) return;
+      const r = buildRange(s.departureTime || s.startTime || s.time, s.returnTime || s.endTime);
+      list.push({
+        key: `db:${s.id}`,
+        label: s.title || s.format || 'Outra Escala',
+        ...r,
+        ids: Array.from(ids),
+        assignable: false,
+      });
+    });
     return list;
-  }, [includeExpediente, expediente, extraServices]);
+  }, [includeExpediente, expediente, extraServices, existingDateScales]);
 
   const blockIfConflict = (targetKey: string, musicianId: string) => {
     const c = findConflict(occupations, targetKey, musicianId);
     if (c) {
-      setError(`${getMusicianLabel(musicianId)} já está escalado em "${c.label}" no mesmo horário.`);
+      const name = getMusicianLabel(musicianId);
+      const allowed = window.confirm(
+        `Atenção! ${name} já está escalado em "${c.label}" no mesmo horário.\n\nDeseja autorizar e duplicar o nome deste militar nesta escala mesmo assim?`
+      );
+      if (allowed) {
+        setError(null);
+        setAuthorizedDuplicateIds(prev => (prev.includes(musicianId) ? prev : [...prev, musicianId]));
+        return false; // Gestor autorizou: ignora o bloqueio e permite duplicar
+      }
       return true;
     }
     return false;
@@ -713,16 +775,19 @@ export default function AdminNewScalePage() {
       }
 
       // 1.5 Verificar conflitos de horário
-      const schedules: { uid: string, title: string, startTime: string }[] = [];
+      const schedules: { uid: string, title: string, startTime: string, endTime: string }[] = [];
       const existingScalesQ = query(collection(db, "scales"), where("date", "==", sharedDate));
       const existingSnap = await getDocs(existingScalesQ);
-      existingSnap.forEach(doc => {
-        const d = doc.data();
-        const sTime = d.startTime;
+      existingSnap.forEach(docSnap => {
+        const d = docSnap.data();
+        if (d.isForecast || d.classification === 'folga') return;
+        const sTime = d.departureTime || d.startTime || d.time || '';
+        const eTime = d.returnTime || d.endTime || '';
         if (!sTime) return;
-        const addUid = (uid: string | null | undefined) => { if (uid) schedules.push({ uid, title: d.title || d.format || 'Serviço', startTime: sTime }); };
+        const addUid = (uid: string | null | undefined) => { if (uid) schedules.push({ uid, title: d.title || d.format || 'Serviço', startTime: sTime, endTime: eTime }); };
         
         if (d.serviceChief?.id) addUid(d.serviceChief.id);
+        if (d.driver?.id) addUid(d.driver.id);
         if (d.musicians) d.musicians.forEach((m: any) => addUid(m.id));
         if (d.expediente) {
           addUid(d.expediente.regenteMaestroId);
@@ -736,11 +801,12 @@ export default function AdminNewScalePage() {
         }
       });
 
-      const newSchedules: { uid: string, title: string, startTime: string }[] = [];
+      const newSchedules: { uid: string, title: string, startTime: string, endTime: string }[] = [];
       for (const d of docsToCreate) {
-        const sTime = d.startTime;
+        const sTime = d.departureTime || d.startTime || '';
+        const eTime = d.returnTime || d.endTime || '';
         if (!sTime) continue;
-        const addUid = (uid: string | null | undefined) => { if (uid) newSchedules.push({ uid, title: d.title || d.format || 'Serviço', startTime: sTime }); };
+        const addUid = (uid: string | null | undefined) => { if (uid) newSchedules.push({ uid, title: d.title || d.format || 'Serviço', startTime: sTime, endTime: eTime }); };
         
         if (d.serviceChief?.id) addUid(d.serviceChief.id);
         if (d.musicians) d.musicians.forEach((m: any) => addUid(m.id));
@@ -756,15 +822,30 @@ export default function AdminNewScalePage() {
         }
       }
 
+      const timesOverlap = (aStart: string, aEnd: string, bStart: string, bEnd: string) => {
+        if (aStart === bStart) return true;
+        const rA = buildRange(aStart, aEnd);
+        const rB = buildRange(bStart, bEnd);
+        if (rA.start === null || rB.start === null) return false;
+        const endA = rA.end ?? rA.start + 1;
+        const endB = rB.end ?? rB.start + 1;
+        return rA.start < endB && rB.start < endA;
+      };
+
       const conflicts: string[] = [];
       for (const newSched of newSchedules) {
-        const existingConflict = schedules.find(s => s.uid === newSched.uid && s.startTime === newSched.startTime);
+        if (authorizedDuplicateIds.includes(newSched.uid)) continue;
+        const existingConflict = schedules.find(
+          s => s.uid === newSched.uid && timesOverlap(s.startTime, s.endTime, newSched.startTime, newSched.endTime)
+        );
         if (existingConflict) {
           const m = musicians.find(m => m.id === newSched.uid);
           const name = m ? (m.war_name || m.name) : 'Militar';
           conflicts.push(`- ${name} (em "${existingConflict.title}")`);
         } else {
-          const internalConflict = newSchedules.find(s => s !== newSched && s.uid === newSched.uid && s.startTime === newSched.startTime);
+          const internalConflict = newSchedules.find(
+            s => s !== newSched && s.uid === newSched.uid && timesOverlap(s.startTime, s.endTime, newSched.startTime, newSched.endTime)
+          );
           if (internalConflict) {
              const m = musicians.find(m => m.id === newSched.uid);
              const name = m ? (m.war_name || m.name) : 'Militar';
@@ -776,7 +857,7 @@ export default function AdminNewScalePage() {
 
       const uniqueConflicts = [...new Set(conflicts)];
       if (uniqueConflicts.length > 0) {
-        const confirmMsg = `Atenção! O(s) usuário(s) já tem uma escala de serviço nessa mesma data e horário:\n\n${uniqueConflicts.join('\n')}\n\nVocê tem certeza que deseja continuar?`;
+        const confirmMsg = `Atenção! O(s) usuário(s) já tem uma escala de serviço nessa mesma data e horário:\n\n${uniqueConflicts.join('\n')}\n\nDeseja autorizar e duplicar o(s) nome(s) mesmo assim?`;
         if (!window.confirm(confirmMsg)) {
           setLoading(false);
           return;

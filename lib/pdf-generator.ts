@@ -188,10 +188,7 @@ const drawScalePage = (
   const drawServiceBanner = (boxY: number) => {
     const prefix = scale.classification === 'provisoria' ? '[PROVISÓRIA] ' : '';
     const quantServiceTitle = formatScaleSummaryTitle(scale, options.scaleIndex).toUpperCase();
-    const serviceTime = scale.startTime 
-      ? ` às ${scale.startTime}` 
-      : (scale.tripDetails?.departureFromCuritiba ? ` (Saída: ${scale.tripDetails.departureFromCuritiba})` : '');
-    const bannerText = `${prefix}${quantServiceTitle}${serviceTime}`;
+    const bannerText = `${prefix}${quantServiceTitle}`;
 
     const maxTextWidth = (pageWidth - 2 * margin) - 8; // 4mm de respiro lateral
     doc.setFont('helvetica', 'bold');

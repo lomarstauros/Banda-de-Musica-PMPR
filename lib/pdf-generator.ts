@@ -614,7 +614,92 @@ const drawScalePage = (
       doc.setFontSize(8);
       doc.setTextColor(0, 0, 0);
       doc.text(signDate, pageWidth - margin, dateY, { align: 'right' });
+      footerY = dateY + 8;
     }
+
+    // ── OBSERVAÇÕES (Informação extra abaixo da assinatura, alinhada à esquerda) ─
+    const scalesForObs =
+      options.allDailyScales && options.allDailyScales.length > 0
+        ? options.allDailyScales
+        : [scale];
+
+    const obsEntries: Array<{ label: string; text: string }> = [];
+    scalesForObs.forEach((s: any, idx: number) => {
+      const parts = [s?.repertoire, s?.notes, s?.observations]
+        .map((v) => (typeof v === 'string' ? v.trim() : ''))
+        .filter(Boolean);
+      const uniqueParts = Array.from(new Set(parts));
+      if (uniqueParts.length > 0) {
+        const label =
+          scalesForObs.length > 1
+            ? formatScaleSummaryTitle(s, idx).toUpperCase()
+            : '';
+        obsEntries.push({ label, text: uniqueParts.join('\n') });
+      }
+    });
+
+    if (obsEntries.length > 0) {
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const maxWidth = pageWidth - margin * 2;
+      let obsY = footerY + 2;
+
+      if (obsY > pageHeight - 22) {
+        doc.addPage();
+        obsY = 18;
+      }
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(0, 0, 0);
+      doc.text('OBSERVAÇÕES:', margin, obsY, { align: 'left' });
+      obsY += 4.5;
+
+      obsEntries.forEach((entry, entryIdx) => {
+        if (entryIdx > 0) obsY += 2;
+
+        if (entry.label) {
+          if (obsY > pageHeight - 15) {
+            doc.addPage();
+            obsY = 18;
+          }
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(8);
+          doc.setTextColor(0, 0, 0);
+          const labelLines = doc.splitTextToSize(`${entry.label}:`, maxWidth);
+          labelLines.forEach((ln: string) => {
+            if (obsY > pageHeight - 15) {
+              doc.addPage();
+              obsY = 18;
+            }
+            doc.text(ln, margin, obsY, { align: 'left' });
+            obsY += 4;
+          });
+        }
+
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(8);
+        doc.setTextColor(0, 0, 0);
+        const rawLines = entry.text.split(/\r?\n/);
+        rawLines.forEach((rawLine) => {
+          const wrapped = rawLine.trim()
+            ? doc.splitTextToSize(rawLine, maxWidth)
+            : [''];
+          wrapped.forEach((ln: string) => {
+            if (obsY > pageHeight - 15) {
+              doc.addPage();
+              obsY = 18;
+            }
+            if (ln) {
+              doc.text(ln, margin, obsY, { align: 'left' });
+            }
+            obsY += 4;
+          });
+        });
+      });
+
+      footerY = obsY + 4;
+    }
+
     curY = footerY;
   }
 

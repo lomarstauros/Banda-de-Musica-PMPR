@@ -24,6 +24,7 @@ export default function AdminScalesListPage() {
   const [forecastSearch, setForecastSearch] = useState('');
   const [forecastTab, setForecastTab] = useState<'future' | 'all' | 'past'>('future');
   const [pdfGenerating, setPdfGenerating] = useState(false);
+  const [dailyPdfLoading, setDailyPdfLoading] = useState(false);
 
   const now = new Date();
   const [currentDateObj, setCurrentDateObj] = useState(new Date());
@@ -502,18 +503,54 @@ export default function AdminScalesListPage() {
                     </span>
                   )}
                 </button>
-                {selectedEvents.some(e => e.classification !== 'folga' && !e.isForecast) && (
-                  <button 
-                    onClick={() => generateDailyScalesPDF(selectedEvents.filter(e => e.classification !== 'folga' && !e.isForecast))}
-                    title="Baixar todas as escalas do dia em PDF"
-                    className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary/10 text-primary hover:bg-primary hover:text-white transition-all shadow-sm active:scale-95 text-xs font-bold"
-                  >
-                    <span className="material-symbols-outlined text-[18px]">download</span>
-                    <span className="hidden sm:inline">PDF do Dia</span>
-                  </button>
-                )}
               </div>
             </div>
+
+            {/* Botão Diferenciado: Baixar Todas as Escalas do Dia em PDF Único com Assinatura Final */}
+            {(() => {
+              const dailyOfficialScales = selectedEvents.filter(e => e.classification !== 'folga' && !e.isForecast);
+              if (dailyOfficialScales.length === 0) return null;
+
+              const handleDownloadAllDaily = async () => {
+                if (dailyPdfLoading) return;
+                setDailyPdfLoading(true);
+                try {
+                  await generateDailyScalesPDF(dailyOfficialScales);
+                } finally {
+                  setDailyPdfLoading(false);
+                }
+              };
+
+              return (
+                <button
+                  type="button"
+                  onClick={handleDownloadAllDaily}
+                  disabled={dailyPdfLoading}
+                  title="Baixar todas as escalas deste dia juntas em um único arquivo PDF com assinatura abaixo de todas"
+                  className="w-full px-4 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:via-teal-500 hover:to-emerald-600 text-white border border-emerald-400/40 shadow-xl shadow-emerald-950/60 transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60 group"
+                >
+                  <div className="flex items-center gap-3 min-w-0 text-left">
+                    <div className="size-10 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                      <span className={`material-symbols-outlined text-[22px] text-white ${dailyPdfLoading ? 'animate-spin' : ''}`}>
+                        {dailyPdfLoading ? 'progress_activity' : 'sim_card_download'}
+                      </span>
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="text-xs sm:text-sm font-black tracking-tight text-white leading-snug">
+                        {dailyPdfLoading ? 'Gerando PDF Completo do Dia...' : 'Baixar Todas as Escalas do Dia (PDF Único)'}
+                      </span>
+                      <span className="text-[11px] font-medium text-emerald-100/90 leading-tight mt-0.5">
+                        {dailyOfficialScales.length} {dailyOfficialScales.length === 1 ? 'escala incluída' : 'escalas juntas no mesmo arquivo'} • 1 assinatura abaixo de todas
+                      </span>
+                    </div>
+                  </div>
+                  <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/20 border border-white/35 text-[11px] font-black uppercase tracking-wider shrink-0 shadow-sm">
+                    <span className="material-symbols-outlined text-[16px]">download</span>
+                    <span>PDF</span>
+                  </span>
+                </button>
+              );
+            })()}
 
             <div className="flex flex-col gap-4 px-1 pb-8 mt-1">
               {selectedEvents.length === 0 ? (

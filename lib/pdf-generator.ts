@@ -782,7 +782,7 @@ export const generateDailyScalesPDF = async (
       if (!isAdminA && isAdminB) return 1;
 
       const getTime = (s: any) => {
-        return s.startTime || s.departureTime || s.tripDetails?.departureFromCuritiba || '00:00';
+        return s.startTime || s.time || s.departureTime || s.tripDetails?.departureFromCuritiba || '00:00';
       };
       return getTime(a).localeCompare(getTime(b));
     });
@@ -795,14 +795,30 @@ export const generateDailyScalesPDF = async (
     if (adminScale && adminScale.expediente) {
       sigExp = adminScale.expediente;
     } else {
-      const scaleWithSigs = sortedScales.find(s => s.expediente && (s.expediente.regenteMaestro || s.expediente.sargenteacao));
+      const scaleWithSigs = sortedScales.find(s => s.expediente && (s.expediente.regenteMaestro || s.expediente.regenteMaestroId || s.expediente.regenteId || s.expediente.sargenteacao));
       if (scaleWithSigs) {
         sigExp = scaleWithSigs.expediente;
       }
     }
 
     const scaleWithSigner = sortedScales.find(s => s.signer && s.signer.id);
-    const chosenSigner = scaleWithSigner ? scaleWithSigner.signer : (sortedScales[sortedScales.length - 1].signer || null);
+    let chosenSigner = scaleWithSigner ? scaleWithSigner.signer : (sortedScales[sortedScales.length - 1].signer || null);
+
+    // Fallback: se nenhuma escala do dia trouxe assinante nem expediente com maestro, usa o Maestro Chefe cadastrado
+    if (!chosenSigner && !sigExp?.regenteMaestroId && !sigExp?.regenteId && !sigExp?.regenteMaestro) {
+      const maestroProfile = profiles.find((p: any) =>
+        (p.instrument || '').toLowerCase() === 'comandante da banda de música'
+      );
+      if (maestroProfile) {
+        chosenSigner = {
+          id: maestroProfile.id,
+          name: maestroProfile.name || '',
+          war_name: maestroProfile.war_name || '',
+          rank: maestroProfile.rank || '',
+          title: 'Maestro Chefe da Banda de Música da PMPR',
+        };
+      }
+    }
 
     let currentY = 15;
     sortedScales.forEach((scale, index) => {

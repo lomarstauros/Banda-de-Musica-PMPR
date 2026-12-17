@@ -8,7 +8,7 @@ import { doc, onSnapshot, collection, query, where, getDocs, updateDoc, serverTi
 import { db } from '@/lib/firebase';
 import { useFirebase } from '@/components/providers/firebase-provider';
 import { handleFirestoreError, OperationType } from '@/lib/firestore-errors';
-import { generateScalePDF } from '@/lib/pdf-generator';
+import { generateScalePDF, generateDailyScalesPDF } from '@/lib/pdf-generator';
 import { getFormatColors } from '@/lib/scale-formats';
 import { fmtDate } from '@/lib/format-date';
 
@@ -19,6 +19,8 @@ export default function ScaleDetailsPage() {
   const [loading, setLoading] = useState(true);
   const [confirmedTime, setConfirmedTime] = useState<string | null>(null);
   const [userRole, setUserRole] = useState<string>('');
+  const [dailyScales, setDailyScales] = useState<any[]>([]);
+  const [dailyPdfLoading, setDailyPdfLoading] = useState(false);
 
   // Repertório
   const [repertoire, setRepertoire] = useState('');
@@ -48,6 +50,27 @@ export default function ScaleDetailsPage() {
       if (snap.exists()) setUserRole(snap.data().role || '');
     });
   }, [user]);
+
+  // Carrega todas as escalas oficiais do mesmo dia para permitir download único consolidado
+  useEffect(() => {
+    if (!scale?.date) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const q = query(collection(db, 'scales'), where('date', '==', scale.date));
+        const snap = await getDocs(q);
+        if (cancelled) return;
+        const list = snap.docs
+          .map(d => ({ id: d.id, ...d.data() }))
+          .filter((d: any) => d.classification !== 'folga' && !d.isForecast);
+        setDailyScales(list.length > 0 ? list : [scale]);
+      } catch (err) {
+        console.warn('Erro ao buscar escalas do mesmo dia:', err);
+        if (!cancelled) setDailyScales([scale]);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [scale?.date, scale?.id]);
 
   // Confirmação Automática de Visualização / Ciência ao abrir a escala
   useEffect(() => {
@@ -195,14 +218,54 @@ export default function ScaleDetailsPage() {
           <h1 className="text-lg font-bold text-white flex-1 text-center">Detalhes da Escala</h1>
           <button
             onClick={() => generateScalePDF(scale)}
-            title="Baixar PDF da Escala"
-            className="flex items-center justify-center size-10 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-red-400 transition-colors"
+            title="Baixar PDF apenas desta escala"
+            className="flex items-center justify-center size-10 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-red-400 transition-colors cursor-pointer"
           >
             <span className="material-symbols-outlined">download</span>
           </button>
         </header>
 
         <main className="flex-1 p-4 flex flex-col gap-5 pb-24">
+
+          {/* Botão Diferenciado: Baixar Todas as Escalas do Dia em um Único PDF com 1 Assinatura */}
+          {scale.classification !== 'folga' && !scale.isForecast && (
+            <button
+              type="button"
+              disabled={dailyPdfLoading}
+              onClick={async () => {
+                if (dailyPdfLoading) return;
+                setDailyPdfLoading(true);
+                try {
+                  const target = dailyScales.length > 0 ? dailyScales : [scale];
+                  await generateDailyScalesPDF(target);
+                } finally {
+                  setDailyPdfLoading(false);
+                }
+              }}
+              title="Baixar todas as escalas deste dia juntas em um único arquivo PDF com assinatura abaixo de todas"
+              className="w-full px-4 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-700 hover:from-emerald-500 hover:via-teal-500 hover:to-emerald-600 text-white border border-emerald-400/40 shadow-xl shadow-emerald-950/60 transition-all active:scale-[0.99] flex items-center justify-between gap-3 cursor-pointer disabled:opacity-60 group"
+            >
+              <div className="flex items-center gap-3 min-w-0 text-left">
+                <div className="size-10 rounded-xl bg-white/20 border border-white/30 flex items-center justify-center shrink-0 shadow-inner group-hover:scale-105 transition-transform">
+                  <span className={`material-symbols-outlined text-[22px] text-white ${dailyPdfLoading ? 'animate-spin' : ''}`}>
+                    {dailyPdfLoading ? 'progress_activity' : 'sim_card_download'}
+                  </span>
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="text-xs sm:text-sm font-black tracking-tight text-white leading-snug">
+                    {dailyPdfLoading ? 'Gerando PDF Completo do Dia...' : 'Baixar Todas as Escalas do Dia (PDF Único)'}
+                  </span>
+                  <span className="text-[11px] font-medium text-emerald-100/90 leading-tight mt-0.5">
+                    {(dailyScales.length || 1)} {(dailyScales.length || 1) === 1 ? 'escala do dia' : 'escalas juntas no mesmo arquivo'} • 1 assinatura abaixo de todas
+                  </span>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white/20 border border-white/35 text-[11px] font-black uppercase tracking-wider shrink-0 shadow-sm">
+                <span className="material-symbols-outlined text-[16px]">download</span>
+                <span>PDF</span>
+              </span>
+            </button>
+          )}
 
           {/* Banner de ciência confirmada automaticamente ao abrir */}
           {confirmedTime && (
